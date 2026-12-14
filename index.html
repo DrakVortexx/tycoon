@@ -1,0 +1,601 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Simulator</title>
+<link rel="stylesheet" href="legacy.css">
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand">
+  <div class="logo">â–¶</div>
+  <div><h1>Creator Studio</h1><p>Manage your YouTube channel</p></div>
+ </div>
+ <div class="topright">
+  <div class="stat-pill">ðŸ“… <strong id="dayLabel">Day 1</strong></div>
+  <div class="stat-pill">ðŸ’° <strong id="moneyLabel">$0</strong></div>
+  <div class="stat-pill">âš¡ <strong id="energyLabel">100</strong></div>
+  <div class="stat-pill" id="storageStatus" style="font-size:11px">ðŸ’¾ Local</div>
+  <div class="stat-pill" id="userStatus" style="font-size:11px;cursor:pointer" onclick="showAuthModal()">ðŸ‘¤ Guest</div>
+  <button class="btn small secondary" onclick="saveGame(true)">ðŸ’¾ Save</button>
+  <button class="btn small secondary" onclick="exportSave()">ðŸ“¤ Export</button>
+  <button class="btn small secondary" onclick="document.getElementById('importFile').click()">ðŸ“¥ Import</button>
+  <button class="btn small red" onclick="resetSave()">ðŸ—‘ï¸ Reset</button>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importSave(event)">
+ </div>
+</header>
+
+<nav>
+ <button class="active" data-page="overview">ðŸ“Š Dashboard</button>
+ <button data-page="channel">ðŸ“º My Channel</button>
+ <button data-page="videos">ðŸŽ¬ Content</button>
+ <button data-page="studio">âœ¨ Create</button>
+ <button data-page="analytics">ðŸ“ˆ Analytics</button>
+ <button data-page="upgrades">ðŸ›  Equipment</button>
+ <button data-page="business">ðŸ’° Monetization</button>
+ <button data-page="achievements">ðŸ† Achievements</button>
+</nav>
+
+<section class="page active" id="overview">
+ <div class="panel">
+  <div class="panelhead">
+   <h2>ðŸ“Š Channel Dashboard</h2>
+   <button class="btn" onclick="showPage('studio')">âœ¨ Create Video</button>
+  </div>
+  <div class="grid-4">
+   <div class="metric-card">
+    <div class="label">ðŸ‘¥ Subscribers</div>
+    <div class="value" id="subsMetric">0</div>
+    <div class="change positive" id="subsChange">ï¼‹0 this week</div>
+   </div>
+   <div class="metric-card">
+    <div class="label">ðŸ‘ï¸ Total Views</div>
+    <div class="value" id="viewsMetric">0</div>
+    <div class="change positive" id="viewsChange">ï¼‹0 this week</div>
+   </div>
+   <div class="metric-card">
+    <div class="label">â±ï¸ Watch Time</div>
+    <div class="value" id="hoursMetric">0h</div>
+    <div class="change positive" id="hoursChange">ï¼‹0h this week</div>
+   </div>
+   <div class="metric-card">
+    <div class="label">ðŸ’µ Revenue</div>
+    <div class="value" id="revenueMetric">$0</div>
+    <div class="change positive" id="revenueChange">ï¼‹$0 this week</div>
+   </div>
+  </div>
+ </div>
+
+ <div class="grid-2">
+  <div class="panel">
+   <div class="panelhead">
+    <h3>ðŸ“ˆ Subscriber Growth</h3>
+    <span class="small muted">Last 7 days</span>
+   </div>
+   <div class="analytics-chart" id="chart"></div>
+  </div>
+  <div class="panel">
+   <div class="panelhead">
+    <h3>â­ Channel Level</h3>
+    <span class="small muted" id="levelLabel">Level 1</span>
+   </div>
+   <div class="progress-bar"><div class="fill" id="levelBar" style="width:0%"></div></div>
+   <div class="small muted" id="xpLabel">0 / 100 XP</div>
+   <div class="stat-row">
+    <span class="muted">âš¡ Daily Energy</span>
+    <strong id="energyDetail">100 / 100</strong>
+   </div>
+   <div class="energy-bar"><div class="fill" id="energyBar" style="width:100%"></div></div>
+   <div class="small muted" id="energyMessage">Ready to create</div>
+  </div>
+ </div>
+
+ <div class="grid-2">
+  <div class="panel">
+   <div class="panelhead">
+    <h3>ðŸŽ¬ Recent Videos</h3>
+    <button class="btn small secondary" onclick="showPage('videos')">View All â†’</button>
+   </div>
+   <div id="recentVideos" class="video-list"></div>
+  </div>
+  <div class="panel">
+   <div class="panelhead">
+    <h3>ðŸ“‹ Channel Activity</h3>
+   </div>
+   <div id="feed" class="small muted"></div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="panelhead">
+   <h3>ðŸ’° Monetization Progress</h3>
+  </div>
+  <div class="grid-3">
+   <div>
+    <div class="stat-row">
+     <span class="muted">ðŸ‘¥ Subscribers</span>
+     <strong id="pSubs">0 / 1,000</strong>
+    </div>
+    <div class="progress-bar"><div class="fill" id="pSubsBar" style="width:0%"></div></div>
+   </div>
+   <div>
+    <div class="stat-row">
+     <span class="muted">â±ï¸ Watch Hours</span>
+     <strong id="pHours">0 / 4,000</strong>
+    </div>
+    <div class="progress-bar"><div class="fill" id="pHoursBar" style="width:0%"></div></div>
+   </div>
+   <div>
+    <div class="stat-row">
+     <span class="muted">ðŸ“± Shorts Views</span>
+     <strong id="pShorts">0 / 10M</strong>
+    </div>
+    <div class="progress-bar"><div class="fill" id="pShortsBar" style="width:0%"></div></div>
+   </div>
+  </div>
+  <div id="monetizationNotice" class="notice info">Reach 1,000 subscribers and 4,000 watch hours, or 10 million Shorts views to monetize.</div>
+ </div>
+</section>
+
+<section class="page" id="channel">
+ <div class="panel">
+  <div class="panelhead">
+   <h2>ðŸŽ¨ Channel Customization</h2>
+  </div>
+  <div class="form-row">
+   <div class="field">
+    <label>ðŸ“ Channel Name</label>
+    <input id="channelNameInput" maxlength="60" placeholder="Your channel name">
+   </div>
+   <div class="field">
+    <label>ðŸ”— Channel Handle (@)</label>
+    <input id="channelHandleInput" maxlength="30" placeholder="@yourhandle">
+   </div>
+  </div>
+  <div class="form-row">
+   <div class="field">
+    <label>ðŸ“„ Channel Description</label>
+    <textarea id="channelDescInput" maxlength="500" placeholder="Tell viewers about your channel..."></textarea>
+   </div>
+   <div class="field">
+    <label>ðŸ·ï¸ Channel Keywords</label>
+    <input id="channelKeywordsInput" placeholder="gaming, tech, entertainment">
+   </div>
+  </div>
+  <div class="form-row">
+   <div class="field">
+    <label>ðŸ–¼ï¸ Channel Avatar</label>
+    <input id="avatarUpload" type="file" accept="image/*">
+   </div>
+   <div class="field">
+    <label>ðŸŽžï¸ Channel Banner</label>
+    <input id="bannerUpload" type="file" accept="image/*">
+   </div>
+  </div>
+  <button class="btn" onclick="saveChannelProfile()">ðŸ’¾ Save Changes</button>
+ </div>
+
+ <div class="panel">
+  <div id="publicBanner" class="channel-banner"></div>
+  <div class="channel-header">
+   <div id="publicAvatar" class="channel-avatar">M</div>
+   <div class="channel-info">
+    <h2 id="publicChannelName">My Channel</h2>
+    <div class="handle" id="publicHandle">@mychannel</div>
+    <div class="stats">
+     <span><strong id="publicSubs">0</strong> subscribers</span>
+     <span><strong id="publicUploads">0</strong> videos</span>
+     <span><strong id="publicViews">0</strong> total views</span>
+    </div>
+    <p class="small muted" id="publicDesc" style="margin-top:8px;max-width:600px">No description yet.</p>
+   </div>
+   <div class="channel-actions">
+    <button class="btn secondary">ðŸ”” Subscribe</button>
+   </div>
+  </div>
+
+  <div class="channel-tabs">
+   <div class="channel-tab active" data-tab="home">ðŸ  Home</div>
+   <div class="channel-tab" data-tab="videos">ðŸŽ¬ Videos</div>
+   <div class="channel-tab" data-tab="shorts">ðŸ“± Shorts</div>
+   <div class="channel-tab" data-tab="playlists">ðŸ“ Playlists</div>
+   <div class="channel-tab" data-tab="community">ðŸ’¬ Community</div>
+   <div class="channel-tab" data-tab="about">â„¹ï¸ About</div>
+  </div>
+
+  <div id="channelTabContent">
+   <div id="tab-home" class="channel-content">
+    <h3 style="margin:0 0 16px">âœ¨ Featured Content</h3>
+    <div id="publicVideos" class="video-grid"></div>
+   </div>
+   <div id="tab-videos" class="channel-content" style="display:none">
+    <h3 style="margin:0 0 16px">ðŸŽ¬ All Videos</h3>
+    <div id="allVideos" class="video-grid"></div>
+   </div>
+   <div id="tab-shorts" class="channel-content" style="display:none">
+    <h3 style="margin:0 0 16px">ðŸ“± Shorts</h3>
+    <div id="shortsGrid" class="video-grid"></div>
+   </div>
+   <div id="tab-playlists" class="channel-content" style="display:none">
+    <div class="empty">ðŸ“ No playlists yet. Create your first playlist!</div>
+   </div>
+   <div id="tab-community" class="channel-content" style="display:none">
+    <div class="empty">ðŸ’¬ No community posts yet.</div>
+   </div>
+   <div id="tab-about" class="channel-content" style="display:none">
+    <div class="grid-2">
+     <div>
+      <h3 style="margin:0 0 12px">ðŸ“„ Description</h3>
+      <p class="muted" id="aboutDesc">No description set.</p>
+      <h3 style="margin:24px 0 12px">ðŸ“ Details</h3>
+      <div class="stat-row"><span class="muted">Location</span><strong>Not set</strong></div>
+      <div class="stat-row"><span class="muted">Joined</span><strong id="aboutJoined">Day 1</strong></div>
+     </div>
+     <div>
+      <h3 style="margin:0 0 12px">ðŸ”— Links</h3>
+      <div class="empty">No links added yet.</div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="analytics">
+ <div class="panel">
+  <div class="panelhead">
+   <h2>ðŸ“ˆ Analytics</h2>
+   <select id="analyticsRange" style="width:auto;padding:8px 12px">
+    <option value="7">Last 7 days</option>
+    <option value="28">Last 28 days</option>
+    <option value="90">Last 90 days</option>
+   </select>
+  </div>
+
+  <div class="analytics-tabs">
+   <div class="analytics-tab active" data-view="overview">ðŸ“Š Overview</div>
+   <div class="analytics-tab" data-view="reach">ðŸŒ Reach</div>
+   <div class="analytics-tab" data-view="engagement">ðŸ’¬ Engagement</div>
+   <div class="analytics-tab" data-view="revenue">ðŸ’° Revenue</div>
+  </div>
+
+  <div id="analyticsOverview">
+   <div class="grid-4" style="margin-bottom:24px">
+    <div class="metric-card">
+     <div class="label">ðŸ‘ï¸ Views</div>
+     <div class="value" id="analyticsViews">0</div>
+     <div class="change positive">ï¼‹0%</div>
+    </div>
+    <div class="metric-card">
+     <div class="label">â±ï¸ Watch Time</div>
+     <div class="value" id="analyticsWatchTime">0h</div>
+     <div class="change positive">ï¼‹0%</div>
+    </div>
+    <div class="metric-card">
+     <div class="label">ðŸ‘¥ Subscribers</div>
+     <div class="value" id="analyticsSubs">0</div>
+     <div class="change positive">ï¼‹0%</div>
+    </div>
+    <div class="metric-card">
+     <div class="label">ðŸ’µ Revenue</div>
+     <div class="value" id="analyticsRevenue">$0</div>
+     <div class="change positive">ï¼‹0%</div>
+    </div>
+   </div>
+
+   <div class="grid-2">
+    <div class="panel" style="background:#0f0f0f;border:none">
+     <h3>ðŸ“Š Views Over Time</h3>
+     <div class="analytics-chart" id="viewsChart"></div>
+    </div>
+    <div class="panel" style="background:#0f0f0f;border:none">
+     <h3>ðŸ”¥ Top Performing Videos</h3>
+     <div id="topVideos" class="video-list"></div>
+    </div>
+   </div>
+  </div>
+
+  <div id="analyticsReach" style="display:none">
+   <div class="grid-3" style="margin-bottom:24px">
+    <div class="metric-card">
+     <div class="label">ðŸ‘ï¸ Impressions</div>
+     <div class="value" id="analyticsImpressions">0</div>
+     <div class="change positive">ï¼‹0%</div>
+    </div>
+    <div class="metric-card">
+     <div class="label">ðŸ–±ï¸ Click-Through Rate</div>
+     <div class="value" id="analyticsCTR">0%</div>
+     <div class="change positive">ï¼‹0%</div>
+    </div>
+    <div class="metric-card">
+     <div class="label">ðŸ‘¤ Unique Viewers</div>
+     <div class="value" id="analyticsUnique">0</div>
+     <div class="change positive">ï¼‹0%</div>
+    </div>
+   </div>
+  </div>
+
+  <div id="analyticsEngagement" style="display:none">
+   <div class="grid-3" style="margin-bottom:24px">
+    <div class="metric-card">
+     <div class="label">ðŸ‘ Likes</div>
+     <div class="value" id="analyticsLikes">0</div>
+     <div class="change positive">ï¼‹0%</div>
+    </div>
+    <div class="metric-card">
+     <div class="label">ðŸ’¬ Comments</div>
+     <div class="value" id="analyticsComments">0</div>
+     <div class="change positive">ï¼‹0%</div>
+    </div>
+    <div class="metric-card">
+     <div class="label">ðŸ“¤ Shares</div>
+      <div class="value" id="analyticsShares">0</div>
+      <div class="change positive">ï¼‹0%</div>
+    </div>
+   </div>
+  </div>
+
+  <div id="analyticsRevenue" style="display:none">
+   <div class="grid-3" style="margin-bottom:24px">
+    <div class="metric-card">
+     <div class="label">ðŸ’° Estimated Revenue</div>
+     <div class="value" id="analyticsEstRevenue">$0</div>
+      <div class="change positive">ï¼‹0%</div>
+    </div>
+    <div class="metric-card">
+     <div class="label">ðŸ“Š CPM</div>
+     <div class="value" id="analyticsCPM">$0</div>
+      <div class="change positive">ï¼‹0%</div>
+    </div>
+    <div class="metric-card">
+     <div class="label">ðŸ’µ RPM</div>
+      <div class="value" id="analyticsRPM">$0</div>
+      <div class="change positive">ï¼‹0%</div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="videos">
+ <div class="panel">
+  <div class="panelhead">
+   <h2>ðŸŽ¬ Content</h2>
+   <div style="display:flex;gap:8px;align-items:center">
+    <span class="small muted" id="videoCount">0 videos</span>
+    <select id="sortVideos" style="width:auto;padding:8px 12px" onchange="renderVideos()">
+     <option value="latest">ðŸ†• Latest</option>
+     <option value="popular">ðŸ”¥ Most Popular</option>
+     <option value="oldest">ðŸ“… Oldest</option>
+    </select>
+   </div>
+  </div>
+
+  <div class="analytics-tabs">
+   <div class="analytics-tab active" data-filter="all">ðŸ“º All</div>
+   <div class="analytics-tab" data-filter="long">ðŸŽ¬ Long-form</div>
+   <div class="analytics-tab" data-filter="short">ðŸ“± Shorts</div>
+  </div>
+
+  <div id="videoTable" class="video-list"></div>
+ </div>
+</section>
+
+<section class="page" id="studio">
+ <div class="grid-2">
+  <div class="panel">
+   <div class="panelhead">
+    <h2>âœ¨ Create Video</h2>
+   </div>
+
+   <div class="panel" style="background:#0f0f0f;border:none;margin-bottom:20px">
+    <div class="stat-row">
+     <span class="muted">âš¡ Your Energy</span>
+     <strong id="studioEnergy">100 / 100</strong>
+    </div>
+    <div class="energy-bar"><div class="fill" id="studioEnergyBar" style="width:100%"></div></div>
+    <div class="small muted" id="studioEnergyText">Select options to see energy cost</div>
+   </div>
+
+   <div class="field">
+    <label>ðŸ“ Video Title</label>
+    <input id="videoTitle" maxlength="100" placeholder="Enter a compelling title...">
+   </div>
+
+   <div class="form-row">
+    <div class="field">
+     <label>ðŸ“¹ Format</label>
+     <select id="videoType">
+      <option value="short">ðŸ“± YouTube Short</option>
+      <option value="long">ðŸŽ¬ Long-form Video</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>ðŸ·ï¸ Category</label>
+     <select id="topic">
+      <option value="gaming">ðŸŽ® Gaming</option>
+      <option value="minecraft">â›ï¸ Minecraft</option>
+      <option value="roblox">ðŸŽ² Roblox</option>
+      <option value="technology">ðŸ’» Technology</option>
+      <option value="entertainment">ðŸŽ­ Entertainment</option>
+      <option value="comedy">ðŸ˜‚ Comedy</option>
+      <option value="education">ðŸ“š Education</option>
+      <option value="lifestyle">ðŸŒŸ Lifestyle</option>
+      <option value="sports">âš½ Sports</option>
+      <option value="music">ðŸŽµ Music</option>
+      <option value="food">ðŸ• Food & Cooking</option>
+      <option value="travel">âœˆï¸ Travel</option>
+      <option value="science">ðŸ”¬ Science</option>
+      <option value="art">ðŸŽ¨ Art & Creativity</option>
+      <option value="news">ðŸ“° News & Commentary</option>
+      <option value="other">ðŸ“ Other</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="form-row">
+    <div class="field">
+     <label>ðŸŽ£ Hook Style</label>
+     <select id="hook">
+      <option value="normal">ðŸ“ Normal Introduction</option>
+      <option value="curiosity">ðŸ§² Curiosity Hook</option>
+      <option value="shock">ðŸ˜² Unexpected Opening</option>
+      <option value="story">ðŸ“– Story-Driven Opening</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>ðŸ–¼ï¸ Thumbnail Quality</label>
+     <select id="thumbnail">
+      <option value="basic">ðŸ“· Basic</option>
+      <option value="good">ðŸŽ¨ Designed</option>
+      <option value="amazing">âœ¨ Professional</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="field">
+    <label>âš¡ Production Effort</label>
+    <select id="effort">
+     <option value="quick">âš¡ Quick Edit (20 energy)</option>
+     <option value="standard">ðŸŽ¬ Standard Edit (35 energy)</option>
+     <option value="premium">ðŸ† Premium Edit (55 energy)</option>
+    </select>
+   </div>
+
+   <div id="publishNotice" class="notice info">Publishing consumes energy based on production effort. Energy regenerates daily.</div>
+   <button id="publishButton" class="btn green" style="width:100%;margin-top:16px" onclick="publishVideo()">ðŸš€ Publish Video</button>
+  </div>
+
+  <div>
+   <div class="panel">
+    <h3>ðŸ’¡ Production Tips</h3>
+    <div class="stat-row"><span class="muted">ðŸ§² Curiosity Hooks</span><strong>Higher CTR</strong></div>
+    <div class="stat-row"><span class="muted">ðŸ–¼ï¸ Better Thumbnails</span><strong>More Impressions</strong></div>
+    <div class="stat-row"><span class="muted">âœ‚ï¸ Quality Editing</span><strong>Better Retention</strong></div>
+    <div class="stat-row"><span class="muted">ðŸ“… Consistency</span><strong>Algorithm Favor</strong></div>
+   </div>
+
+   <div class="panel">
+    <h3>ðŸ›  Current Equipment</h3>
+    <div id="equipmentSummary" class="small muted"></div>
+    <button class="btn secondary" style="width:100%;margin-top:16px" onclick="showPage('upgrades')">Upgrade Equipment â†’</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="upgrades">
+ <div class="panel">
+  <div class="panelhead">
+   <h2>ðŸ›  Equipment Upgrades</h2>
+   <span class="muted">ðŸ’° Balance: <strong id="upgradeMoney">$0</strong></span>
+  </div>
+  <div id="upgradeGrid" class="grid-2"></div>
+ </div>
+</section>
+
+<section class="page" id="business">
+ <div class="grid-2">
+  <div>
+   <div class="panel">
+    <h2>ðŸ’° Earnings</h2>
+    <div class="grid-2" style="margin-bottom:20px">
+     <div class="metric-card">
+      <div class="label">ðŸ’µ Current Balance</div>
+      <div class="value" id="balanceMetric">$0</div>
+     </div>
+     <div class="metric-card">
+      <div class="label">ðŸ’Ž Total Earned</div>
+      <div class="value" id="earnedMetric">$0</div>
+     </div>
+    </div>
+    <div id="earningsNotice" class="notice warning">Your channel is not monetized yet.</div>
+    <div class="stat-row"><span class="muted">ðŸ“± Shorts RPM</span><strong>$0.04 / 1K views</strong></div>
+    <div class="stat-row"><span class="muted">ðŸŽ¬ Long-form RPM</span><strong>$2.50 / 1K views</strong></div>
+   </div>
+
+   <div class="panel">
+    <h2>ðŸ¤ Sponsorship Offers</h2>
+    <div id="sponsors" class="video-list"></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>ðŸŽ¯ Monetization Requirements</h2>
+   <div class="stat-row"><span class="muted">ðŸ‘¥ Subscribers</span><strong id="bSubs">0 / 1,000</strong></div>
+   <div class="progress-bar"><div class="fill" id="bSubsBar" style="width:0%"></div></div>
+   <div class="stat-row"><span class="muted">â±ï¸ Watch Hours</span><strong id="bHours">0 / 4,000</strong></div>
+   <div class="progress-bar"><div class="fill" id="bHoursBar" style="width:0%"></div></div>
+   <div class="stat-row"><span class="muted">ðŸ“± Shorts Views</span><strong id="bShorts">0 / 10M</strong></div>
+   <div class="progress-bar"><div class="fill" id="bShortsBar" style="width:0%"></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="achievements">
+ <div class="panel">
+  <div class="panelhead">
+   <h2>ðŸ† Achievements</h2>
+   <span class="muted" id="achievementCount">0 unlocked</span>
+  </div>
+  <div id="achievementGrid" class="grid-2"></div>
+ </div>
+</section>
+</div>
+<footer>ðŸŽ¬ Creator Studio Â· Build your YouTube empire Â· Simulation Game</footer>
+<div id="toast" class="toast"></div>
+
+<div id="authModal" class="modal" style="display:none">
+ <div class="modal-content">
+  <span class="close" onclick="closeAuthModal()">&times;</span>
+  <div id="authForms">
+   <div id="loginForm">
+    <h2>ðŸ” Login</h2>
+    <div class="field">
+     <label>Username</label>
+     <input id="loginUsername" type="text" placeholder="Enter username">
+    </div>
+    <div class="field">
+     <label>Password</label>
+     <input id="loginPassword" type="password" placeholder="Enter password">
+    </div>
+    <button class="btn" style="width:100%" onclick="login()">Login</button>
+    <p class="small muted" style="margin-top:16px;text-align:center">
+     Don't have an account? <a href="#" onclick="showRegisterForm()" style="color:#3ea6ff">Register</a>
+    </p>
+   </div>
+   <div id="registerForm" style="display:none">
+    <h2>ðŸ“ Register</h2>
+    <div class="field">
+     <label>Username</label>
+     <input id="registerUsername" type="text" placeholder="Choose a username">
+    </div>
+    <div class="field">
+     <label>Email (optional)</label>
+     <input id="registerEmail" type="email" placeholder="Enter email">
+    </div>
+    <div class="field">
+     <label>Password</label>
+     <input id="registerPassword" type="password" placeholder="Choose a password">
+    </div>
+    <div class="field">
+     <label>Confirm Password</label>
+     <input id="registerConfirmPassword" type="password" placeholder="Confirm password">
+    </div>
+    <button class="btn" style="width:100%" onclick="register()">Register</button>
+    <p class="small muted" style="margin-top:16px;text-align:center">
+     Already have an account? <a href="#" onclick="showLoginForm()" style="color:#3ea6ff">Login</a>
+    </p>
+   </div>
+  </div>
+ </div>
+</div>
+
+<script src="polyfills.js"></script>
+<script src="legacy-loader.js"></script>
+<script src="game-legacy.js"></script>
+</body>
+</html>
+

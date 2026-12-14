@@ -1,0 +1,32 @@
+﻿{
+  "name": "youtube-tycoon",
+  "version": "1.0.0",
+  "description": "A YouTube simulator tycoon game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "echo legacy build already present"
+  },
+  "keywords": [
+    "game",
+    "youtube",
+    "simulator",
+    "tycoon"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "pg": "^8.11.3",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.23.0",
+    "@babel/cli": "^7.23.0",
+    "@babel/preset-env": "^7.23.0",
+    "core-js": "^3.33.0"
+  }
+}
+
