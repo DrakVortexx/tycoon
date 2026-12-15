@@ -458,7 +458,15 @@
   </div>
 
   <!-- Polyfills for Android 4.4 -->
-  <script src="js/polyfills.js"></script>
+  <script>
+    // Handle polyfill loading error gracefully
+    window.addEventListener('error', function(e) {
+      if (e.filename && e.filename.indexOf('polyfills.js') !== -1) {
+        console.warn('Polyfills failed to load, continuing anyway...');
+      }
+    }, true);
+  </script>
+  <script src="js/polyfills.js" onerror="console.warn('Polyfills failed to load');"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

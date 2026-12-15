@@ -95,36 +95,42 @@
   }
 
   function bindEvents() {
-    elements.gotoLogin.addEventListener('click', showLoginScreen);
-    elements.gotoRegister.addEventListener('click', showRegisterScreen);
-    elements.backToLanding.addEventListener('click', showAuthLanding);
-    elements.backToLandingReg.addEventListener('click', showAuthLanding);
+    if (elements.gotoLogin) elements.gotoLogin.addEventListener('click', showLoginScreen);
+    if (elements.gotoRegister) elements.gotoRegister.addEventListener('click', showRegisterScreen);
+    if (elements.backToLanding) elements.backToLanding.addEventListener('click', showAuthLanding);
+    if (elements.backToLandingReg) elements.backToLandingReg.addEventListener('click', showAuthLanding);
 
-    elements.loginBtn.addEventListener('click', handleLogin);
-    elements.registerBtn.addEventListener('click', handleRegister);
+    if (elements.loginBtn) elements.loginBtn.addEventListener('click', handleLogin);
+    if (elements.registerBtn) elements.registerBtn.addEventListener('click', handleRegister);
 
-    elements.viewChannelBtn.addEventListener('click', showChannelScreen);
-    elements.backToStudio.addEventListener('click', showStudioScreen);
+    if (elements.viewChannelBtn) elements.viewChannelBtn.addEventListener('click', showChannelScreen);
+    if (elements.backToStudio) elements.backToStudio.addEventListener('click', showStudioScreen);
 
-    elements.createVideoBtn.addEventListener('click', function() {
-      elements.createModal.classList.remove('hidden');
-    });
-
-    elements.closeModal.addEventListener('click', function() {
-      elements.createModal.classList.add('hidden');
-    });
-
-    elements.planVideoBtn.addEventListener('click', handlePlanVideo);
-    elements.saveSettingsBtn.addEventListener('click', handleSaveSettings);
-
-    var navItemsArray = Array.prototype.slice.call(elements.navItems);
-    navItemsArray.forEach(function(item) {
-      item.addEventListener('click', function(e) {
-        e.preventDefault();
-        var screen = this.getAttribute('data-screen');
-        if (screen) switchTab(screen);
+    if (elements.createVideoBtn) {
+      elements.createVideoBtn.addEventListener('click', function() {
+        if (elements.createModal) elements.createModal.classList.remove('hidden');
       });
-    });
+    }
+
+    if (elements.closeModal) {
+      elements.closeModal.addEventListener('click', function() {
+        if (elements.createModal) elements.createModal.classList.add('hidden');
+      });
+    }
+
+    if (elements.planVideoBtn) elements.planVideoBtn.addEventListener('click', handlePlanVideo);
+    if (elements.saveSettingsBtn) elements.saveSettingsBtn.addEventListener('click', handleSaveSettings);
+
+    if (elements.navItems) {
+      var navItemsArray = Array.prototype.slice.call(elements.navItems);
+      navItemsArray.forEach(function(item) {
+        item.addEventListener('click', function(e) {
+          e.preventDefault();
+          var screen = this.getAttribute('data-screen');
+          if (screen) switchTab(screen);
+        });
+      });
+    }
   }
 
   function checkAuth() {
@@ -149,42 +155,42 @@
   }
 
   function showAuthLanding() {
-    elements.authLanding.classList.remove('hidden');
-    elements.loginScreen.classList.add('hidden');
-    elements.registerScreen.classList.add('hidden');
-    elements.studioScreen.classList.add('hidden');
-    elements.channelScreen.classList.add('hidden');
+    if (elements.authLanding) elements.authLanding.classList.remove('hidden');
+    if (elements.loginScreen) elements.loginScreen.classList.add('hidden');
+    if (elements.registerScreen) elements.registerScreen.classList.add('hidden');
+    if (elements.studioScreen) elements.studioScreen.classList.add('hidden');
+    if (elements.channelScreen) elements.channelScreen.classList.add('hidden');
   }
 
   function showLoginScreen() {
-    elements.authLanding.classList.add('hidden');
-    elements.loginScreen.classList.remove('hidden');
-    elements.registerScreen.classList.add('hidden');
-    elements.studioScreen.classList.add('hidden');
-    elements.channelScreen.classList.add('hidden');
+    if (elements.authLanding) elements.authLanding.classList.add('hidden');
+    if (elements.loginScreen) elements.loginScreen.classList.remove('hidden');
+    if (elements.registerScreen) elements.registerScreen.classList.add('hidden');
+    if (elements.studioScreen) elements.studioScreen.classList.add('hidden');
+    if (elements.channelScreen) elements.channelScreen.classList.add('hidden');
     hideLoginError();
   }
 
   function showRegisterScreen() {
-    elements.authLanding.classList.add('hidden');
-    elements.loginScreen.classList.add('hidden');
-    elements.registerScreen.classList.remove('hidden');
-    elements.studioScreen.classList.add('hidden');
-    elements.channelScreen.classList.add('hidden');
+    if (elements.authLanding) elements.authLanding.classList.add('hidden');
+    if (elements.loginScreen) elements.loginScreen.classList.add('hidden');
+    if (elements.registerScreen) elements.registerScreen.classList.remove('hidden');
+    if (elements.studioScreen) elements.studioScreen.classList.add('hidden');
+    if (elements.channelScreen) elements.channelScreen.classList.add('hidden');
     hideRegisterError();
   }
 
   function showStudioScreen() {
-    elements.authLanding.classList.add('hidden');
-    elements.loginScreen.classList.add('hidden');
-    elements.registerScreen.classList.add('hidden');
-    elements.studioScreen.classList.remove('hidden');
-    elements.channelScreen.classList.add('hidden');
+    if (elements.authLanding) elements.authLanding.classList.add('hidden');
+    if (elements.loginScreen) elements.loginScreen.classList.add('hidden');
+    if (elements.registerScreen) elements.registerScreen.classList.add('hidden');
+    if (elements.studioScreen) elements.studioScreen.classList.remove('hidden');
+    if (elements.channelScreen) elements.channelScreen.classList.add('hidden');
   }
 
   function showChannelScreen() {
-    elements.studioScreen.classList.add('hidden');
-    elements.channelScreen.classList.remove('hidden');
+    if (elements.studioScreen) elements.studioScreen.classList.add('hidden');
+    if (elements.channelScreen) elements.channelScreen.classList.remove('hidden');
     loadChannelData();
   }
 
@@ -814,6 +820,13 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  // Wait for DOM to be ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    // DOM is already ready
+    init();
+  }
+})();
 
 })();
