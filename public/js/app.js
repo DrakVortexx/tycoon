@@ -30,7 +30,6 @@
 
   // Cache DOM Elements
   function cacheElements() {
-    elements.loadingScreen = document.getElementById('loading-screen');
     elements.authScreen = document.getElementById('auth-screen');
     elements.gameScreen = document.getElementById('game-screen');
 
@@ -126,13 +125,11 @@
 
   // Screen Management
   function showAuthScreen() {
-    elements.loadingScreen.classList.add('hidden');
     elements.authScreen.classList.remove('hidden');
     elements.gameScreen.classList.add('hidden');
   }
 
   function showGameScreen() {
-    elements.loadingScreen.classList.add('hidden');
     elements.authScreen.classList.add('hidden');
     elements.gameScreen.classList.remove('hidden');
   }
