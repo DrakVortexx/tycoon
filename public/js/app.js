@@ -245,6 +245,9 @@
           } catch (e) {
             callback(new Error('Invalid JSON response'), null);
           }
+        } else if (xhr.status === 0) {
+          // Network error - server might not be running
+          callback({ error: 'Server not available. Please make sure the backend server is running.' }, null);
         } else {
           var error = xhr.responseText ? JSON.parse(xhr.responseText) : { error: 'Request failed' };
           callback(error, null);
@@ -388,6 +391,11 @@
     apiRequest('/users/stats', 'GET', null, function(err, response) {
       if (err) {
         console.error('Error loading stats', err);
+        // Show user-friendly error message
+        var dashboard = document.getElementById('dashboard-tab');
+        if (dashboard) {
+          dashboard.innerHTML = '<div class="yt-card"><h2 class="yt-card-title">Connection Error</h2><p class="yt-empty-state">Unable to connect to server. Please make sure the server is running and configured.</p></div>';
+        }
         return;
       }
 
