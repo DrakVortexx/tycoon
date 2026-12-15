@@ -372,11 +372,17 @@
       html += '<div class="yt-video-title">' + escapeHtml(video.title) + '</div>';
       html += '<div class="yt-video-meta">Started: ' + formatDate(video.createdAt) + '</div>';
       html += '<span class="yt-video-status status-' + video.status + '">' + video.status + '</span>';
+      if (video.status !== 'published' && video.status !== 'planning') {
+        html += '<div class="yt-video-timer" data-video-id="' + video.id + '" data-status="' + video.status + '">Checking...</div>';
+      }
       html += '</div>';
       html += '</div>';
     }
 
     elements.activeVideosList.innerHTML = html;
+
+    // Start timers for active videos
+    updateVideoTimers();
   }
 
   function loadVideos() {
@@ -404,14 +410,53 @@
       html += '<div class="yt-video-thumbnail"></div>';
       html += '<div class="yt-video-info">';
       html += '<div class="yt-video-title">' + escapeHtml(video.title) + '</div>';
-      html += '<div class="yt-video-meta">Views: ' + formatNumber(video.views) + ' | Likes: ' + video.likes + '</div>';
+      html += '<div class="yt-video-meta">' + formatNumber(video.views) + ' views • ' + video.likes + ' likes</div>';
       html += '<span class="yt-video-status status-' + video.status + '">' + video.status + '</span>';
+      if (video.status !== 'published' && video.status !== 'planning') {
+        html += '<div class="yt-video-timer" data-video-id="' + video.id + '" data-status="' + video.status + '">Checking...</div>';
+      }
       html += '</div>';
       html += '</div>';
     }
 
     elements.videosList.innerHTML = html;
+
+    // Start timers for active videos
+    updateVideoTimers();
   }
+
+  function updateVideoTimers() {
+    var timers = document.querySelectorAll('.yt-video-timer');
+    if (timers.length === 0) return;
+
+    for (var i = 0; i < timers.length; i++) {
+      (function(timer) {
+        var videoId = timer.getAttribute('data-video-id');
+
+        apiRequest('/videos/' + videoId + '/progress', 'GET', null, function(err, response) {
+          if (err) return;
+
+          if (response.isComplete) {
+            if (response.status === 'published') {
+              timer.textContent = '✓ Published';
+              timer.style.color = '#2ba640';
+            } else {
+              timer.textContent = 'Ready for next step';
+              timer.style.color = '#1a73e8';
+            }
+          } else if (response.remainingMinutes) {
+            var minutes = Math.floor(response.remainingMinutes);
+            var seconds = Math.floor((response.remainingMinutes % 1) * 60);
+            timer.textContent = '⏱ ' + minutes + 'm ' + seconds + 's remaining';
+            timer.style.color = '#aaa';
+          }
+        });
+      })(timers[i]);
+    }
+  }
+
+  // Update timers every 10 seconds
+  setInterval(updateVideoTimers, 10000);
 
   function checkActiveVideo(videos) {
     for (var i = 0; i < videos.length; i++) {

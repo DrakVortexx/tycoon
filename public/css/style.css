@@ -497,6 +497,13 @@ body {
   color: #c3e6cb;
 }
 
+.yt-video-timer {
+  font-size: 12px;
+  color: #aaa;
+  margin-top: 8px;
+  font-weight: 500;
+}
+
 .yt-empty-state {
   text-align: center;
   color: #aaa;
