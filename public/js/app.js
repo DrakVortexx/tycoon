@@ -20,9 +20,18 @@
   var elements = {};
 
   function init() {
-    cacheElements();
-    bindEvents();
-    checkAuth();
+    try {
+      cacheElements();
+      bindEvents();
+      checkAuth();
+    } catch (e) {
+      console.error('Error initializing app:', e);
+      // Fallback: show auth landing even if initialization fails
+      var authLanding = document.getElementById('auth-landing');
+      if (authLanding) {
+        authLanding.classList.remove('hidden');
+      }
+    }
   }
 
   function cacheElements() {
@@ -50,6 +59,7 @@
     elements.registerError = document.getElementById('register-error');
 
     elements.viewChannelBtn = document.getElementById('view-channel-btn');
+    elements.logoutBtn = document.getElementById('logout-btn');
     elements.backToStudio = document.getElementById('back-to-studio');
 
     elements.navItems = document.querySelectorAll('.yt-nav-item');
@@ -104,6 +114,7 @@
     if (elements.registerBtn) elements.registerBtn.addEventListener('click', handleRegister);
 
     if (elements.viewChannelBtn) elements.viewChannelBtn.addEventListener('click', showChannelScreen);
+    if (elements.logoutBtn) elements.logoutBtn.addEventListener('click', handleLogout);
     if (elements.backToStudio) elements.backToStudio.addEventListener('click', showStudioScreen);
 
     if (elements.createVideoBtn) {
@@ -141,6 +152,7 @@
       try {
         state.token = token;
         state.user = JSON.parse(userStr);
+        console.log('Auto-login: Found stored credentials, logging in...');
         showStudioScreen();
         loadUserData();
       } catch (e) {
@@ -150,6 +162,7 @@
         showAuthLanding();
       }
     } else {
+      console.log('No stored credentials found, showing auth landing');
       showAuthLanding();
     }
   }
