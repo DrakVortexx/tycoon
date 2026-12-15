@@ -28,6 +28,6 @@ app.get('/', function(req, res) {
 });
 
 // Start server
-app.listen(PORT, function() {
+app.listen(PORT, '0.0.0.0', function() {
   console.log('YouTuber Tycoon server running on port ' + PORT);
 });
