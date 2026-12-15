@@ -358,7 +358,9 @@ router.get('/:id/progress', authenticateToken, function(req, res) {
                   res.json({ status: 'published', progress: 100, isComplete: true });
                 });
               } else {
-                res.json({ status: video.status, progress: 100, isComplete: false, nextPhase: getNextPhase(video.status) });
+                // Mark phase as complete, frontend will auto-advance
+                var nextPhase = getNextPhase(video.status);
+                res.json({ status: video.status, progress: 100, isComplete: true, nextPhase: nextPhase });
               }
             });
           } else {
@@ -399,30 +401,80 @@ function getNextPhase(currentPhase) {
 
 function publishVideo(videoId, userId, callback) {
   pool.query(
-    'UPDATE videos SET status = $1, published_at = CURRENT_TIMESTAMP WHERE id = $2',
-    ['published', videoId],
-    function(err) {
+    'SELECT * FROM videos WHERE id = $1',
+    [videoId],
+    function(err, result) {
       if (err) {
         console.error(err);
         return callback();
       }
 
-      // Simulate initial views and subscribers
-      var initialViews = Math.floor(Math.random() * 100) + 10;
-      var initialSubscribers = Math.floor(Math.random() * 10) + 1;
+      var video = result.rows[0];
 
       pool.query(
-        'UPDATE videos SET views = $1 WHERE id = $2',
-        [initialViews, videoId],
+        'UPDATE videos SET status = $1, published_at = CURRENT_TIMESTAMP WHERE id = $2',
+        ['published', videoId],
         function(err) {
-          if (err) console.error(err);
+          if (err) {
+            console.error(err);
+            return callback();
+          }
 
+          // Get user's subscriber count for realistic initial views
           pool.query(
-            'UPDATE users SET subscribers = subscribers + $1, total_views = total_views + $2 WHERE id = $3',
-            [initialSubscribers, initialViews, userId],
-            function(err) {
-              if (err) console.error(err);
-              callback();
+            'SELECT subscribers, monetization_status FROM users WHERE id = $1',
+            [userId],
+            function(err, result) {
+              if (err) {
+                console.error(err);
+                return callback();
+              }
+
+              var user = result.rows[0];
+              var subs = user.subscribers || 0;
+
+              // Realistic initial views based on subscriber count
+              // New channels: 5-50 views
+              // Small channels (100-500 subs): 20-100 views
+              // Medium channels (500-1000 subs): 50-200 views
+              var baseViews = 5;
+              var viewMultiplier = Math.min(subs * 0.2, 150); // Each sub gives ~0.2 initial views, max 150
+              var initialViews = Math.floor(baseViews + viewMultiplier + Math.random() * 30);
+
+              // Subscriber conversion: 5-15% of viewers subscribe
+              var subConversionRate = 0.05 + (Math.random() * 0.1);
+              var initialSubscribers = Math.floor(initialViews * subConversionRate);
+
+              // Calculate watch hours (average 3-5 min watch time for 10 min video)
+              var avgWatchMinutes = Math.floor(Math.random() * 3) + 3; // 3-5 min
+              var totalWatchMinutes = initialViews * avgWatchMinutes;
+              var totalWatchHours = totalWatchMinutes / 60;
+
+              var isMonetized = user.monetization_status === 'approved';
+              var revenue = 0;
+
+              if (isMonetized) {
+                // Calculate RPM based on topic
+                var rpm = getRPMForTopic(video.topic);
+                revenue = (initialViews / 1000) * rpm;
+              }
+
+              pool.query(
+                'UPDATE videos SET views = $1, watch_hours = $2, revenue = $3 WHERE id = $4',
+                [initialViews, totalWatchHours, revenue, videoId],
+                function(err) {
+                  if (err) console.error(err);
+
+                  pool.query(
+                    'UPDATE users SET subscribers = subscribers + $1, total_views = total_views + $2, watch_hours = watch_hours + $3, currency = currency + $4 WHERE id = $5',
+                    [initialSubscribers, initialViews, totalWatchHours, revenue, userId],
+                    function(err) {
+                      if (err) console.error(err);
+                      callback();
+                    }
+                  );
+                }
+              );
             }
           );
         }
@@ -431,4 +483,107 @@ function publishVideo(videoId, userId, callback) {
   );
 }
 
+function getRPMForTopic(topic) {
+  // Realistic RPM (Revenue Per 1,000 views) by topic
+  var rpmValues = {
+    'gaming': 1.5,      // $1.50 per 1k views
+    'vlog': 2.5,        // $2.50 per 1k views
+    'tutorial': 4.0,    // $4.00 per 1k views
+    'review': 3.0,      // $3.00 per 1k views
+    'comedy': 2.0,      // $2.00 per 1k views
+    'music': 1.0,       // $1.00 per 1k views
+    'tech': 3.5,        // $3.50 per 1k views
+    'lifestyle': 2.5    // $2.50 per 1k views
+  };
+  return rpmValues[topic] || 2.0; // Default $2.00 per 1k views
+}
+
 module.exports = router;
+
+// Simulate view growth for published videos (called periodically)
+router.post('/simulate-growth', authenticateToken, function(req, res) {
+  var userId = req.user.id;
+
+  pool.query(
+    'SELECT * FROM videos WHERE user_id = $1 AND status = $2 AND published_at > NOW() - INTERVAL \'30 days\'',
+    [userId, 'published'],
+    function(err, result) {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ error: 'Database error' });
+      }
+
+      if (result.rows.length === 0) {
+        return res.json({ message: 'No recent published videos' });
+      }
+
+      var totalNewViews = 0;
+      var totalNewRevenue = 0;
+      var totalNewWatchHours = 0;
+
+      result.rows.forEach(function(video) {
+        // Calculate days since publish
+        var publishDate = new Date(video.published_at);
+        var now = new Date();
+        var daysSincePublish = (now - publishDate) / (1000 * 60 * 60 * 24);
+
+        // Videos get fewer views as they age
+        var ageMultiplier = Math.max(0.1, 1 - (daysSincePublish / 30)); // Decay over 30 days
+
+        // Base growth rate
+        var baseGrowth = Math.floor(Math.random() * 5) + 1; // 1-5 new views
+        var newViews = Math.floor(baseGrowth * ageMultiplier);
+
+        if (newViews > 0) {
+          // Watch hours for new views
+          var avgWatchMinutes = Math.floor(Math.random() * 3) + 3;
+          var newWatchHours = (newViews * avgWatchMinutes) / 60;
+
+          // Get user's monetization status
+          pool.query(
+            'SELECT monetization_status FROM users WHERE id = $1',
+            [userId],
+            function(err, result) {
+              if (err) return;
+
+              var isMonetized = result.rows[0] && result.rows[0].monetization_status === 'approved';
+              var newRevenue = 0;
+
+              if (isMonetized) {
+                var rpm = getRPMForTopic(video.topic);
+                newRevenue = (newViews / 1000) * rpm;
+              }
+
+              pool.query(
+                'UPDATE videos SET views = views + $1, watch_hours = watch_hours + $2, revenue = revenue + $3 WHERE id = $4',
+                [newViews, newWatchHours, newRevenue, video.id],
+                function(err) {
+                  if (err) console.error(err);
+                }
+              );
+            }
+          );
+
+          totalNewViews += newViews;
+          totalNewWatchHours += newWatchHours;
+          totalNewRevenue += newRevenue;
+        }
+      });
+
+      // Update user totals
+      pool.query(
+        'UPDATE users SET total_views = total_views + $1, watch_hours = watch_hours + $2, currency = currency + $3 WHERE id = $4',
+        [totalNewViews, totalNewWatchHours, totalNewRevenue, userId],
+        function(err) {
+          if (err) console.error(err);
+        }
+      );
+
+      res.json({
+        newViews: totalNewViews,
+        newWatchHours: totalNewWatchHours.toFixed(2),
+        newRevenue: totalNewRevenue.toFixed(2)
+      });
+    }
+  );
+});

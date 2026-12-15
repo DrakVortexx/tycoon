@@ -22,22 +22,25 @@ router.get('/stats', authenticateToken, function(req, res) {
 
       var user = result.rows[0];
 
-      // Get active videos
+      // Get all videos
       pool.query(
-        'SELECT * FROM videos WHERE user_id = $1 AND status != $2 ORDER BY created_at DESC',
-        [userId, 'published'],
+        'SELECT * FROM videos WHERE user_id = $1 ORDER BY created_at DESC',
+        [userId],
         function(err, videoResult) {
           if (err) {
             console.error(err);
             return res.status(500).json({ error: 'Database error' });
           }
 
-          var activeVideos = videoResult.rows.map(function(video) {
+          var videos = videoResult.rows.map(function(video) {
             return {
               id: video.id,
               title: video.title,
               status: video.status,
-              createdAt: video.created_at
+              views: video.views,
+              likes: video.likes,
+              createdAt: video.created_at,
+              publishedAt: video.published_at
             };
           });
 
@@ -46,11 +49,18 @@ router.get('/stats', authenticateToken, function(req, res) {
               id: user.id,
               username: user.username,
               channelName: user.channel_name,
+              handle: user.handle,
+              displayName: user.display_name,
+              profilePictureUrl: user.profile_picture_url,
+              bannerUrl: user.banner_url,
+              description: user.description,
               subscribers: user.subscribers,
               totalViews: user.total_views,
-              currency: user.currency
+              watchHours: user.watch_hours || 0,
+              currency: user.currency,
+              monetizationStatus: user.monetization_status || 'none'
             },
-            activeVideos: activeVideos
+            videos: videos
           });
         }
       );
@@ -184,6 +194,139 @@ router.post('/session-end', authenticateToken, function(req, res) {
       );
 
       res.json({ message: 'Session ended' });
+    }
+  );
+});
+
+// Update user settings
+router.post('/settings', authenticateToken, function(req, res) {
+  var userId = req.user.id;
+  var settings = req.body;
+
+  pool.query(
+    'UPDATE users SET channel_name = $1, handle = $2, description = $3, profile_picture_url = $4, banner_url = $5 WHERE id = $6 RETURNING *',
+    [settings.channel_name, settings.handle, settings.description, settings.profile_picture_url, settings.banner_url, userId],
+    function(err, result) {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ error: 'Database error' });
+      }
+
+      var user = result.rows[0];
+
+      res.json({
+        user: {
+          id: user.id,
+          username: user.username,
+          channelName: user.channel_name,
+          handle: user.handle,
+          displayName: user.display_name,
+          profilePictureUrl: user.profile_picture_url,
+          bannerUrl: user.banner_url,
+          description: user.description,
+          subscribers: user.subscribers,
+          totalViews: user.total_views,
+          watchHours: user.watch_hours || 0,
+          currency: user.currency,
+          monetizationStatus: user.monetization_status || 'none'
+        }
+      });
+    }
+  );
+});
+
+// Get monetization eligibility
+router.get('/monetization-status', authenticateToken, function(req, res) {
+  var userId = req.user.id;
+
+  pool.query(
+    'SELECT * FROM users WHERE id = $1',
+    [userId],
+    function(err, result) {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ error: 'Database error' });
+      }
+
+      var user = result.rows[0];
+
+      // YouTube Partner Program requirements
+      var has1000Subs = user.subscribers >= 1000;
+      var has4000WatchHours = (user.watch_hours || 0) >= 4000;
+      var isEligible = has1000Subs && has4000WatchHours;
+
+      res.json({
+        subscribers: user.subscribers,
+        watchHours: user.watch_hours || 0,
+        subscribersNeeded: Math.max(0, 1000 - user.subscribers),
+        watchHoursNeeded: Math.max(0, 4000 - (user.watch_hours || 0)),
+        isEligible: isEligible,
+        monetizationStatus: user.monetization_status || 'none',
+        monetizationAppliedAt: user.monetization_applied_at
+      });
+    }
+  );
+});
+
+// Apply for monetization
+router.post('/monetization-apply', authenticateToken, function(req, res) {
+  var userId = req.user.id;
+
+  pool.query(
+    'SELECT * FROM users WHERE id = $1',
+    [userId],
+    function(err, result) {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ error: 'Database error' });
+      }
+
+      var user = result.rows[0];
+
+      // Check if already applied
+      if (user.monetization_status === 'pending' || user.monetization_status === 'approved') {
+        return res.status(400).json({ error: 'Already applied or approved' });
+      }
+
+      // Check eligibility
+      var has1000Subs = user.subscribers >= 1000;
+      var has4000WatchHours = (user.watch_hours || 0) >= 4000;
+
+      if (!has1000Subs || !has4000WatchHours) {
+        return res.status(400).json({
+          error: 'Not eligible for monetization',
+          subscribersNeeded: Math.max(0, 1000 - user.subscribers),
+          watchHoursNeeded: Math.max(0, 4000 - (user.watch_hours || 0))
+        });
+      }
+
+      // Update status to pending
+      pool.query(
+        'UPDATE users SET monetization_status = $1, monetization_applied_at = CURRENT_TIMESTAMP WHERE id = $2',
+        ['pending', userId],
+        function(err) {
+          if (err) {
+            console.error(err);
+            return res.status(500).json({ error: 'Database error' });
+          }
+
+          // Auto-approve after 1 day (simplified for game)
+          setTimeout(function() {
+            pool.query(
+              'UPDATE users SET monetization_status = $1 WHERE id = $2',
+              ['approved', userId],
+              function(err) {
+                if (err) console.error(err);
+              }
+            );
+          }, 86400000); // 24 hours
+
+          res.json({
+            message: 'Application submitted. Review typically takes 24 hours.',
+            monetizationStatus: 'pending'
+          });
+        }
+      );
     }
   );
 });

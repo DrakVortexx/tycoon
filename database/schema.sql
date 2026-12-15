@@ -7,9 +7,17 @@ CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(100) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     channel_name VARCHAR(100),
+    handle VARCHAR(50) UNIQUE,
+    display_name VARCHAR(100),
+    profile_picture_url VARCHAR(500),
+    banner_url VARCHAR(500),
+    description TEXT,
     subscribers INTEGER DEFAULT 0,
     total_views BIGINT DEFAULT 0,
+    watch_hours DECIMAL(10, 2) DEFAULT 0.00,
     currency DECIMAL(15, 2) DEFAULT 0.00,
+    monetization_status VARCHAR(50) DEFAULT 'none', -- none, eligible, pending, approved, rejected
+    monetization_applied_at TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     last_login TIMESTAMP,
     is_online BOOLEAN DEFAULT false
@@ -28,10 +36,12 @@ CREATE TABLE IF NOT EXISTS videos (
     likes INTEGER DEFAULT 0,
     dislikes INTEGER DEFAULT 0,
     comments INTEGER DEFAULT 0,
+    watch_hours DECIMAL(10, 2) DEFAULT 0.00,
+    duration_minutes INTEGER DEFAULT 10, -- video length in minutes
     revenue DECIMAL(15, 2) DEFAULT 0.00,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     published_at TIMESTAMP,
-    planned_duration INTEGER DEFAULT 15, -- minutes for each phase
+    planned_duration INTEGER DEFAULT 1, -- minutes for each phase (reduced from 15 for faster gameplay)
     quality_score INTEGER DEFAULT 50 -- 0-100, affects views/revenue
 );
 
@@ -42,7 +52,7 @@ CREATE TABLE IF NOT EXISTS video_progress (
     phase VARCHAR(50) NOT NULL, -- planning, recording, voiceover, editing, uploading
     start_time TIMESTAMP NOT NULL,
     end_time TIMESTAMP,
-    expected_duration INTEGER DEFAULT 15, -- minutes
+    expected_duration INTEGER DEFAULT 1, -- minutes (reduced from 15 for faster gameplay)
     is_completed BOOLEAN DEFAULT false,
     paused_at TIMESTAMP,
     total_paused_time INTEGER DEFAULT 0 -- seconds

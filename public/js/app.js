@@ -1,39 +1,36 @@
-// YouTuber Tycoon - ES5 Compatible JavaScript for Android 4.4
+// YouTube Studio Tycoon - ES5 Compatible
 
 (function() {
   'use strict';
 
-  // App State
   var state = {
     token: null,
     user: null,
     currentScreen: 'auth',
     currentTab: 'dashboard',
     activeVideo: null,
-    progressInterval: null
+    progressInterval: null,
+    timerInterval: null
   };
 
-  // API Base URL
   var API_BASE = window.location.hostname === 'localhost' ?
     'http://localhost:3000/api' :
     '/api';
 
-  // DOM Elements
   var elements = {};
 
-  // Initialize App
   function init() {
     cacheElements();
     bindEvents();
     checkAuth();
   }
 
-  // Cache DOM Elements
   function cacheElements() {
     elements.authLanding = document.getElementById('auth-landing');
     elements.loginScreen = document.getElementById('login-screen');
     elements.registerScreen = document.getElementById('register-screen');
-    elements.gameScreen = document.getElementById('game-screen');
+    elements.studioScreen = document.getElementById('studio-screen');
+    elements.channelScreen = document.getElementById('channel-screen');
 
     elements.gotoLogin = document.getElementById('goto-login');
     elements.gotoRegister = document.getElementById('goto-register');
@@ -52,33 +49,51 @@
     elements.regChannel = document.getElementById('reg-channel');
     elements.registerError = document.getElementById('register-error');
 
-    elements.headerChannelName = document.getElementById('header-channel-name');
-    elements.logoutBtn = document.getElementById('logout-btn');
+    elements.viewChannelBtn = document.getElementById('view-channel-btn');
+    elements.backToStudio = document.getElementById('back-to-studio');
 
-    elements.navBtns = document.querySelectorAll('.yt-nav-item:not(.yt-nav-logout)');
-    elements.tabContents = document.querySelectorAll('.yt-tab');
+    elements.navItems = document.querySelectorAll('.yt-nav-item');
+    elements.tabs = document.querySelectorAll('.yt-studio-tab');
 
     elements.dashSubs = document.getElementById('dash-subs');
     elements.dashViews = document.getElementById('dash-views');
     elements.dashCurrency = document.getElementById('dash-currency');
-    elements.activeVideosList = document.getElementById('active-videos-list');
-    elements.videosList = document.getElementById('videos-list');
-    elements.leaderboardList = document.getElementById('leaderboard-list');
+    elements.latestVideo = document.getElementById('latest-video');
+    elements.topVideos = document.getElementById('top-videos');
+    elements.publishedVideos = document.getElementById('published-videos');
+    elements.allVideos = document.getElementById('all-videos');
 
+    elements.createVideoBtn = document.getElementById('create-video-btn');
+    elements.createModal = document.getElementById('create-modal');
+    elements.closeModal = document.getElementById('close-modal');
     elements.videoTitle = document.getElementById('video-title');
     elements.videoTopic = document.getElementById('video-topic');
     elements.videoDescription = document.getElementById('video-description');
     elements.planVideoBtn = document.getElementById('plan-video-btn');
-    elements.videoPlanning = document.getElementById('video-planning');
-    elements.videoProgress = document.getElementById('video-progress');
-    elements.progressFill = document.getElementById('progress-fill');
-    elements.progressText = document.getElementById('progress-text');
-    elements.phaseInfo = document.getElementById('phase-info');
-    elements.timeRemaining = document.getElementById('time-remaining');
-    elements.nextPhaseBtn = document.getElementById('next-phase-btn');
+
+    elements.settingsChannelName = document.getElementById('settings-channel-name');
+    elements.settingsHandle = document.getElementById('settings-handle');
+    elements.settingsDescription = document.getElementById('settings-description');
+    elements.settingsPfp = document.getElementById('settings-pfp');
+    elements.settingsBanner = document.getElementById('settings-banner');
+    elements.saveSettingsBtn = document.getElementById('save-settings-btn');
+
+    elements.studioProfilePic = document.getElementById('studio-profile-pic');
+    elements.sidebarAvatar = document.getElementById('sidebar-avatar');
+    elements.sidebarChannelName = document.getElementById('sidebar-channel-name');
+
+    elements.channelBanner = document.getElementById('channel-banner');
+    elements.bannerText = document.getElementById('banner-text');
+    elements.channelPfpLarge = document.getElementById('channel-pfp-large');
+    elements.channelDisplayName = document.getElementById('channel-display-name');
+    elements.channelHandle = document.getElementById('channel-handle');
+    elements.channelStats = document.getElementById('channel-stats');
+    elements.channelDescription = document.getElementById('channel-description');
+    elements.channelLinks = document.getElementById('channel-links');
+    elements.featuredVideo = document.getElementById('featured-video');
+    elements.channelVideos = document.getElementById('channel-videos');
   }
 
-  // Bind Events
   function bindEvents() {
     elements.gotoLogin.addEventListener('click', showLoginScreen);
     elements.gotoRegister.addEventListener('click', showRegisterScreen);
@@ -87,19 +102,31 @@
 
     elements.loginBtn.addEventListener('click', handleLogin);
     elements.registerBtn.addEventListener('click', handleRegister);
-    elements.logoutBtn.addEventListener('click', handleLogout);
-    elements.planVideoBtn.addEventListener('click', handlePlanVideo);
-    elements.nextPhaseBtn.addEventListener('click', handleNextPhase);
 
-    var navBtnsArray = Array.prototype.slice.call(elements.navBtns);
-    navBtnsArray.forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        switchTab(this.getAttribute('data-screen'));
+    elements.viewChannelBtn.addEventListener('click', showChannelScreen);
+    elements.backToStudio.addEventListener('click', showStudioScreen);
+
+    elements.createVideoBtn.addEventListener('click', function() {
+      elements.createModal.classList.remove('hidden');
+    });
+
+    elements.closeModal.addEventListener('click', function() {
+      elements.createModal.classList.add('hidden');
+    });
+
+    elements.planVideoBtn.addEventListener('click', handlePlanVideo);
+    elements.saveSettingsBtn.addEventListener('click', handleSaveSettings);
+
+    var navItemsArray = Array.prototype.slice.call(elements.navItems);
+    navItemsArray.forEach(function(item) {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+        var screen = this.getAttribute('data-screen');
+        if (screen) switchTab(screen);
       });
     });
   }
 
-  // Check for existing auth
   function checkAuth() {
     var token = localStorage.getItem('yt_tycoon_token');
     var userStr = localStorage.getItem('yt_tycoon_user');
@@ -108,7 +135,7 @@
       try {
         state.token = token;
         state.user = JSON.parse(userStr);
-        showGameScreen();
+        showStudioScreen();
         loadUserData();
       } catch (e) {
         console.error('Error parsing stored user data', e);
@@ -121,19 +148,20 @@
     }
   }
 
-  // Screen Management
   function showAuthLanding() {
     elements.authLanding.classList.remove('hidden');
     elements.loginScreen.classList.add('hidden');
     elements.registerScreen.classList.add('hidden');
-    elements.gameScreen.classList.add('hidden');
+    elements.studioScreen.classList.add('hidden');
+    elements.channelScreen.classList.add('hidden');
   }
 
   function showLoginScreen() {
     elements.authLanding.classList.add('hidden');
     elements.loginScreen.classList.remove('hidden');
     elements.registerScreen.classList.add('hidden');
-    elements.gameScreen.classList.add('hidden');
+    elements.studioScreen.classList.add('hidden');
+    elements.channelScreen.classList.add('hidden');
     hideLoginError();
   }
 
@@ -141,15 +169,23 @@
     elements.authLanding.classList.add('hidden');
     elements.loginScreen.classList.add('hidden');
     elements.registerScreen.classList.remove('hidden');
-    elements.gameScreen.classList.add('hidden');
+    elements.studioScreen.classList.add('hidden');
+    elements.channelScreen.classList.add('hidden');
     hideRegisterError();
   }
 
-  function showGameScreen() {
+  function showStudioScreen() {
     elements.authLanding.classList.add('hidden');
     elements.loginScreen.classList.add('hidden');
     elements.registerScreen.classList.add('hidden');
-    elements.gameScreen.classList.remove('hidden');
+    elements.studioScreen.classList.remove('hidden');
+    elements.channelScreen.classList.add('hidden');
+  }
+
+  function showChannelScreen() {
+    elements.studioScreen.classList.add('hidden');
+    elements.channelScreen.classList.remove('hidden');
+    loadChannelData();
   }
 
   function showLoginError(message) {
@@ -170,7 +206,6 @@
     elements.registerError.classList.add('hidden');
   }
 
-  // API Helper
   function apiRequest(endpoint, method, data, callback) {
     var xhr = new XMLHttpRequest();
     var url = API_BASE + endpoint;
@@ -205,7 +240,6 @@
     }
   }
 
-  // Auth Handlers
   function handleLogin() {
     var email = elements.loginEmail.value.trim();
     var password = elements.loginPassword.value;
@@ -216,14 +250,14 @@
     }
 
     elements.loginBtn.disabled = true;
-    elements.loginBtn.textContent = 'Logging in...';
+    elements.loginBtn.textContent = 'Signing in...';
 
     apiRequest('/auth/login', 'POST', {
       email: email,
       password: password
     }, function(err, response) {
       elements.loginBtn.disabled = false;
-      elements.loginBtn.textContent = 'Login';
+      elements.loginBtn.textContent = 'Next';
 
       if (err) {
         showLoginError(err.error || 'Login failed');
@@ -236,7 +270,7 @@
       localStorage.setItem('yt_tycoon_token', state.token);
       localStorage.setItem('yt_tycoon_user', JSON.stringify(state.user));
 
-      showGameScreen();
+      showStudioScreen();
       loadUserData();
     });
   }
@@ -253,7 +287,7 @@
     }
 
     elements.registerBtn.disabled = true;
-    elements.registerBtn.textContent = 'Registering...';
+    elements.registerBtn.textContent = 'Creating...';
 
     apiRequest('/auth/register', 'POST', {
       username: username,
@@ -262,7 +296,7 @@
       channelName: channelName
     }, function(err, response) {
       elements.registerBtn.disabled = false;
-      elements.registerBtn.textContent = 'Register';
+      elements.registerBtn.textContent = 'Create';
 
       if (err) {
         showRegisterError(err.error || 'Registration failed');
@@ -275,7 +309,7 @@
       localStorage.setItem('yt_tycoon_token', state.token);
       localStorage.setItem('yt_tycoon_user', JSON.stringify(state.user));
 
-      showGameScreen();
+      showStudioScreen();
       loadUserData();
     });
   }
@@ -284,6 +318,10 @@
     if (state.progressInterval) {
       clearInterval(state.progressInterval);
       state.progressInterval = null;
+    }
+    if (state.timerInterval) {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
     }
 
     apiRequest('/auth/logout', 'POST', { userId: state.user.id }, function() {});
@@ -298,48 +336,36 @@
     showAuthLanding();
   }
 
-  // Tab Switching
   function switchTab(tabName) {
     state.currentTab = tabName;
 
-    var navBtnsArray = Array.prototype.slice.call(elements.navBtns);
-    navBtnsArray.forEach(function(btn) {
-      if (btn.getAttribute('data-screen') === tabName) {
-        btn.classList.add('active');
+    var navItemsArray = Array.prototype.slice.call(elements.navItems);
+    navItemsArray.forEach(function(item) {
+      if (item.getAttribute('data-screen') === tabName) {
+        item.classList.add('active');
       } else {
-        btn.classList.remove('active');
+        item.classList.remove('active');
       }
     });
 
-    var tabContentsArray = Array.prototype.slice.call(elements.tabContents);
-    tabContentsArray.forEach(function(content) {
-      if (content.id === tabName + '-tab') {
-        content.classList.add('active');
-        content.classList.remove('hidden');
+    var tabsArray = Array.prototype.slice.call(elements.tabs);
+    tabsArray.forEach(function(tab) {
+      if (tab.id === tabName + '-tab') {
+        tab.classList.add('active');
       } else {
-        content.classList.remove('active');
-        content.classList.add('hidden');
+        tab.classList.remove('active');
       }
     });
 
-    if (tabName === 'leaderboard') {
-      loadLeaderboard();
+    if (tabName === 'settings') {
+      loadSettings();
+    }
+    if (tabName === 'monetization') {
+      loadMonetizationStatus();
     }
   }
 
-  // Load User Data
   function loadUserData() {
-    updateHeader();
-    loadUserStats();
-    loadVideos();
-    startSession();
-  }
-
-  function updateHeader() {
-    elements.headerChannelName.textContent = state.user.channelName;
-  }
-
-  function loadUserStats() {
     apiRequest('/users/stats', 'GET', null, function(err, response) {
       if (err) {
         console.error('Error loading stats', err);
@@ -347,226 +373,173 @@
       }
 
       state.user = response.user;
-      updateHeader();
-
-      elements.dashSubs.textContent = formatNumber(state.user.subscribers);
-      elements.dashViews.textContent = formatNumber(state.user.totalViews);
-      elements.dashCurrency.textContent = '$' + state.user.currency.toFixed(2);
-
-      renderActiveVideos(response.activeVideos);
-    });
-  }
-
-  function renderActiveVideos(videos) {
-    if (!videos || videos.length === 0) {
-      elements.activeVideosList.innerHTML = '<p class="yt-empty-state">No active videos. Start creating one!</p>';
-      return;
-    }
-
-    var html = '';
-    for (var i = 0; i < videos.length; i++) {
-      var video = videos[i];
-      html += '<div class="yt-video-item">';
-      html += '<div class="yt-video-thumbnail"></div>';
-      html += '<div class="yt-video-info">';
-      html += '<div class="yt-video-title">' + escapeHtml(video.title) + '</div>';
-      html += '<div class="yt-video-meta">Started: ' + formatDate(video.createdAt) + '</div>';
-      html += '<span class="yt-video-status status-' + video.status + '">' + video.status + '</span>';
-      if (video.status !== 'published' && video.status !== 'planning') {
-        html += '<div class="yt-video-timer" data-video-id="' + video.id + '" data-status="' + video.status + '">Checking...</div>';
-      }
-      html += '</div>';
-      html += '</div>';
-    }
-
-    elements.activeVideosList.innerHTML = html;
-
-    // Start timers for active videos
-    updateVideoTimers();
-  }
-
-  function loadVideos() {
-    apiRequest('/videos', 'GET', null, function(err, response) {
-      if (err) {
-        console.error('Error loading videos', err);
-        return;
-      }
-
+      updateStudioHeader();
+      updateAnalytics(response.user);
       renderVideos(response.videos);
-      checkActiveVideo(response.videos);
+      checkAutoProgress(response.videos);
     });
+  }
+
+  function updateStudioHeader() {
+    var pfpUrl = state.user.profile_picture_url || '';
+    var displayName = state.user.display_name || state.user.channel_name || state.user.username;
+
+    if (pfpUrl) {
+      elements.studioProfilePic.style.backgroundImage = 'url(' + pfpUrl + ')';
+      elements.studioProfilePic.style.backgroundSize = 'cover';
+      elements.sidebarAvatar.style.backgroundImage = 'url(' + pfpUrl + ')';
+      elements.sidebarAvatar.style.backgroundSize = 'cover';
+    }
+
+    elements.sidebarChannelName.textContent = displayName;
+  }
+
+  function updateAnalytics(user) {
+    elements.dashSubs.textContent = formatNumber(user.subscribers);
+    elements.dashViews.textContent = formatNumber(user.totalViews);
+    elements.dashCurrency.textContent = '$' + user.currency.toFixed(2);
+
+    // Update achievement based on subscribers
+    updateAchievement(user.subscribers);
+
+    // Update summary (simulated data based on total views)
+    updateSummary(user.totalViews, user.currency, user.watchHours || 0);
+  }
+
+  function updateAchievement(subscribers) {
+    var title = document.getElementById('achievement-title');
+    var desc = document.getElementById('achievement-desc');
+
+    if (subscribers >= 10000) {
+      title.textContent = '10K Subscribers!';
+      desc.textContent = 'Amazing milestone! Keep growing your channel.';
+    } else if (subscribers >= 5000) {
+      title.textContent = '5K Subscribers!';
+      desc.textContent = 'You\'re building a great community!';
+    } else if (subscribers >= 2000) {
+      title.textContent = '2K Subscribers!';
+      desc.textContent = 'Your channel is growing fast!';
+    } else if (subscribers >= 1000) {
+      title.textContent = '1K Subscribers!';
+      desc.textContent = 'Congratulations on your first 1000 subscribers!';
+    } else if (subscribers >= 100) {
+      title.textContent = '100 Subscribers!';
+      desc.textContent = 'Great start! Keep creating content.';
+    } else if (subscribers >= 10) {
+      title.textContent = 'First 10 Subscribers!';
+      desc.textContent = 'You\'re on your way to success!';
+    } else {
+      title.textContent = 'Welcome!';
+      desc.textContent = 'Start your YouTube journey by creating your first video.';
+    }
+  }
+
+  function updateSummary(totalViews, currency, watchHours) {
+    var summaryViews = document.getElementById('summary-views');
+    var summaryWatchTime = document.getElementById('summary-watchtime');
+    var summaryRevenue = document.getElementById('summary-revenue');
+
+    // Simulate last 28 days data (roughly 1/3 of total for new channels)
+    var last28DaysViews = Math.floor(totalViews * 0.33);
+    var last28DaysWatchTime = (watchHours || 0) * 0.33;
+    var last28DaysRevenue = currency * 0.33;
+
+    summaryViews.textContent = formatNumber(last28DaysViews);
+    summaryWatchTime.textContent = formatNumber(last28DaysWatchTime);
+    summaryRevenue.textContent = '$' + last28DaysRevenue.toFixed(2);
   }
 
   function renderVideos(videos) {
     if (!videos || videos.length === 0) {
-      elements.videosList.innerHTML = '<p class="yt-empty-state">No videos yet. Create your first video!</p>';
+      elements.latestVideo.innerHTML = '<p class="yt-empty-state">No videos yet. Create your first video!</p>';
+      elements.topVideos.innerHTML = '<p class="yt-empty-state">No videos yet</p>';
+      elements.publishedVideos.innerHTML = '<p class="yt-empty-state">No videos yet</p>';
+      elements.allVideos.innerHTML = '<p class="yt-empty-state">No videos yet. Create your first video!</p>';
       return;
     }
 
-    var html = '';
-    for (var i = 0; i < videos.length; i++) {
-      var video = videos[i];
-      html += '<div class="yt-video-item">';
-      html += '<div class="yt-video-thumbnail"></div>';
-      html += '<div class="yt-video-info">';
-      html += '<div class="yt-video-title">' + escapeHtml(video.title) + '</div>';
-      html += '<div class="yt-video-meta">' + formatNumber(video.views) + ' views • ' + video.likes + ' likes</div>';
-      html += '<span class="yt-video-status status-' + video.status + '">' + video.status + '</span>';
-      if (video.status !== 'published' && video.status !== 'planning') {
-        html += '<div class="yt-video-timer" data-video-id="' + video.id + '" data-status="' + video.status + '">Checking...</div>';
-      }
-      html += '</div>';
-      html += '</div>';
-    }
+    var publishedVideos = videos.filter(function(v) { return v.status === 'published'; });
+    var inProgressVideos = videos.filter(function(v) { return v.status !== 'published'; });
 
-    elements.videosList.innerHTML = html;
-
-    // Start timers for active videos
-    updateVideoTimers();
+    elements.latestVideo.innerHTML = renderVideoItem(publishedVideos[0] || inProgressVideos[0]);
+    elements.topVideos.innerHTML = publishedVideos.slice(0, 5).map(renderVideoItem).join('');
+    elements.publishedVideos.innerHTML = publishedVideos.map(renderVideoItem).join('');
+    elements.allVideos.innerHTML = videos.map(renderVideoItem).join('');
   }
 
-  function updateVideoTimers() {
-    var timers = document.querySelectorAll('.yt-video-timer');
-    if (timers.length === 0) return;
+  function renderVideoItem(video) {
+    if (!video) return '<p class="yt-empty-state">No videos</p>';
 
-    for (var i = 0; i < timers.length; i++) {
-      (function(timer) {
-        var videoId = timer.getAttribute('data-video-id');
+    var html = '<div class="yt-video-item" data-video-id="' + video.id + '">' +
+      '<div class="yt-video-thumbnail"></div>' +
+      '<div class="yt-video-info">' +
+      '<div class="yt-video-title">' + escapeHtml(video.title) + '</div>' +
+      '<div class="yt-video-meta">' + formatNumber(video.views) + ' views • ' + formatDate(video.createdAt) + '</div>' +
+      '<span class="yt-video-status status-' + video.status + '">' + video.status + '</span>';
 
-        apiRequest('/videos/' + videoId + '/progress', 'GET', null, function(err, response) {
-          if (err) return;
-
-          if (response.isComplete) {
-            if (response.status === 'published') {
-              timer.textContent = '✓ Published';
-              timer.style.color = '#2ba640';
-            } else {
-              timer.textContent = 'Ready for next step';
-              timer.style.color = '#1a73e8';
-            }
-          } else if (response.remainingMinutes) {
-            var minutes = Math.floor(response.remainingMinutes);
-            var seconds = Math.floor((response.remainingMinutes % 1) * 60);
-            timer.textContent = '⏱ ' + minutes + 'm ' + seconds + 's remaining';
-            timer.style.color = '#aaa';
-          }
-        });
-      })(timers[i]);
+    if (video.status !== 'published' && video.status !== 'planning') {
+      html += '<div class="yt-video-timer" data-video-id="' + video.id + '">Checking...</div>';
+      html += '<div class="yt-progress-bar"><div class="yt-progress-fill" data-video-id="' + video.id + '" style="width: 0%"></div></div>';
     }
+
+    html += '</div></div>';
+    return html;
   }
 
-  // Update timers every 10 seconds
-  setInterval(updateVideoTimers, 10000);
-
-  function checkActiveVideo(videos) {
+  function checkAutoProgress(videos) {
     for (var i = 0; i < videos.length; i++) {
       if (videos[i].status !== 'published' && videos[i].status !== 'planning') {
-        state.activeVideo = videos[i];
-        showVideoProgress(videos[i].id);
-        return;
+        checkAndAutoProgress(videos[i].id);
+        updateVideoProgress(videos[i].id);
       }
     }
 
-    state.activeVideo = null;
-    elements.videoPlanning.classList.remove('hidden');
-    elements.videoProgress.classList.add('hidden');
+    if (state.timerInterval) {
+      clearInterval(state.timerInterval);
+    }
+
+    state.timerInterval = setInterval(function() {
+      loadUserData();
+      simulateViewGrowth(); // Simulate gradual view growth
+    }, 10000); // Check every 10 seconds
   }
 
-  // Video Creation
-  function handlePlanVideo() {
-    var title = elements.videoTitle.value.trim();
-    var topic = elements.videoTopic.value;
-    var description = elements.videoDescription.value.trim();
-
-    if (!title) {
-      alert('Please enter a video title');
-      return;
-    }
-
-    elements.planVideoBtn.disabled = true;
-    elements.planVideoBtn.textContent = 'Planning...';
-
-    apiRequest('/videos', 'POST', {
-      title: title,
-      topic: topic,
-      description: description
-    }, function(err, response) {
-      elements.planVideoBtn.disabled = false;
-      elements.planVideoBtn.textContent = 'Plan Video';
-
-      if (err) {
-        alert('Error creating video: ' + (err.error || 'Unknown error'));
-        return;
-      }
-
-      state.activeVideo = response.video;
-      elements.videoTitle.value = '';
-      elements.videoTopic.value = '';
-      elements.videoDescription.value = '';
-
-      showVideoProgress(response.video.id);
-      loadVideos();
+  function simulateViewGrowth() {
+    apiRequest('/videos/simulate-growth', 'POST', {}, function(err, response) {
+      if (err) return;
+      // Silently update - don't need to alert user
     });
-  }
-
-  function showVideoProgress(videoId) {
-    elements.videoPlanning.classList.add('hidden');
-    elements.videoProgress.classList.remove('hidden');
-
-    if (state.progressInterval) {
-      clearInterval(state.progressInterval);
-    }
-
-    updateVideoProgress(videoId);
-    state.progressInterval = setInterval(function() {
-      updateVideoProgress(videoId);
-    }, 5000);
   }
 
   function updateVideoProgress(videoId) {
     apiRequest('/videos/' + videoId + '/progress', 'GET', null, function(err, response) {
-      if (err) {
-        console.error('Error checking progress', err);
-        return;
-      }
+      if (err) return;
 
-      var status = response.status;
-      var progress = response.progress;
-      var isComplete = response.isComplete;
+      var timerEl = document.querySelector('.yt-video-timer[data-video-id="' + videoId + '"]');
+      var progressEl = document.querySelector('.yt-progress-fill[data-video-id="' + videoId + '"]');
 
-      elements.progressFill.style.width = progress + '%';
-      elements.progressText.textContent = progress + '%';
-      elements.phaseInfo.textContent = 'Current Phase: ' + status.toUpperCase();
-
-      if (response.remainingMinutes) {
-        elements.timeRemaining.textContent = 'Time remaining: ' + response.remainingMinutes + ' minutes';
-      } else {
-        elements.timeRemaining.textContent = '';
-      }
-
-      if (isComplete && status === 'published') {
-        if (state.progressInterval) {
-          clearInterval(state.progressInterval);
-          state.progressInterval = null;
+      if (timerEl && progressEl) {
+        if (response.remainingMinutes !== undefined) {
+          timerEl.textContent = response.remainingMinutes + ' min remaining';
+        } else if (response.isComplete) {
+          timerEl.textContent = 'Completing...';
         }
-        elements.timeRemaining.textContent = 'Video published!';
-        elements.nextPhaseBtn.classList.add('hidden');
-        loadUserStats();
-        loadVideos();
-      } else if (isComplete && response.nextPhase) {
-        elements.timeRemaining.textContent = 'Phase complete! Ready for next step.';
-        elements.nextPhaseBtn.classList.remove('hidden');
-        elements.nextPhaseBtn.setAttribute('data-next-phase', response.nextPhase);
-      } else {
-        elements.nextPhaseBtn.classList.add('hidden');
+        progressEl.style.width = response.progress + '%';
       }
     });
   }
 
-  function handleNextPhase() {
-    var nextPhase = elements.nextPhaseBtn.getAttribute('data-next-phase');
-    var videoId = state.activeVideo.id;
+  function checkAndAutoProgress(videoId) {
+    apiRequest('/videos/' + videoId + '/progress', 'GET', null, function(err, response) {
+      if (err) return;
 
+      if (response.isComplete && response.nextPhase) {
+        autoAdvancePhase(videoId, response.nextPhase);
+      }
+    });
+  }
+
+  function autoAdvancePhase(videoId, nextPhase) {
     var endpoint = '';
     switch (nextPhase) {
       case 'recording':
@@ -585,77 +558,153 @@
         return;
     }
 
-    elements.nextPhaseBtn.disabled = true;
-    elements.nextPhaseBtn.textContent = 'Starting...';
-
     apiRequest(endpoint, 'POST', {}, function(err, response) {
-      elements.nextPhaseBtn.disabled = false;
-      elements.nextPhaseBtn.textContent = 'Start Next Phase';
-
       if (err) {
-        alert('Error starting phase: ' + (err.error || 'Unknown error'));
+        console.error('Error auto-advancing phase:', err);
         return;
       }
-
-      state.activeVideo.status = response.status;
-      updateVideoProgress(videoId);
+      // Reload data after auto-advancing
+      loadUserData();
     });
   }
 
-  // Leaderboard
-  function loadLeaderboard() {
-    elements.leaderboardList.innerHTML = '<p class="empty-state">Loading leaderboard...</p>';
+  function handlePlanVideo() {
+    var title = elements.videoTitle.value.trim();
+    var topic = elements.videoTopic.value;
+    var description = elements.videoDescription.value.trim();
 
-    apiRequest('/leaderboard', 'GET', null, function(err, response) {
-      if (err) {
-        console.error('Error loading leaderboard', err);
-        elements.leaderboardList.innerHTML = '<p class="empty-state">Error loading leaderboard</p>';
-        return;
-      }
-
-      renderLeaderboard(response.leaderboard);
-    });
-  }
-
-  function renderLeaderboard(leaderboard) {
-    if (!leaderboard || leaderboard.length === 0) {
-      elements.leaderboardList.innerHTML = '<p class="yt-empty-state">No leaderboard data yet</p>';
+    if (!title) {
+      alert('Please enter a video title');
       return;
     }
 
-    var html = '';
-    for (var i = 0; i < leaderboard.length; i++) {
-      var entry = leaderboard[i];
-      html += '<div class="yt-leaderboard-item">';
-      html += '<div class="yt-leaderboard-rank">' + entry.rank + '</div>';
-      html += '<div class="yt-leaderboard-info">';
-      html += '<div class="yt-leaderboard-name">' + escapeHtml(entry.username) + '</div>';
-      html += '<div class="yt-leaderboard-channel">' + escapeHtml(entry.channelName) + '</div>';
-      html += '</div>';
-      html += '<div class="yt-leaderboard-stats">';
-      html += '<div class="yt-leaderboard-subs">' + formatNumber(entry.subscribers) + ' subs</div>';
-      html += '<div class="yt-leaderboard-views">' + formatNumber(entry.totalViews) + ' views</div>';
-      html += '</div>';
-      html += '</div>';
+    elements.planVideoBtn.disabled = true;
+    elements.planVideoBtn.textContent = 'Creating...';
+
+    apiRequest('/videos', 'POST', {
+      title: title,
+      topic: topic,
+      description: description
+    }, function(err, response) {
+      elements.planVideoBtn.disabled = false;
+      elements.planVideoBtn.textContent = 'Create video';
+
+      if (err) {
+        alert('Error creating video: ' + (err.error || 'Unknown error'));
+        return;
+      }
+
+      elements.createModal.classList.add('hidden');
+      elements.videoTitle.value = '';
+      elements.videoTopic.value = '';
+      elements.videoDescription.value = '';
+
+      // Auto-start recording phase
+      var videoId = response.video.id;
+      apiRequest('/videos/' + videoId + '/start-recording', 'POST', {}, function(err) {
+        if (err) {
+          console.error('Error auto-starting recording:', err);
+        }
+        loadUserData();
+      });
+    });
+  }
+
+  function loadSettings() {
+    elements.settingsChannelName.value = state.user.channel_name || '';
+    elements.settingsHandle.value = state.user.handle || '';
+    elements.settingsDescription.value = state.user.description || '';
+    elements.settingsPfp.value = state.user.profile_picture_url || '';
+    elements.settingsBanner.value = state.user.banner_url || '';
+  }
+
+  function handleSaveSettings() {
+    var settings = {
+      channel_name: elements.settingsChannelName.value.trim(),
+      handle: elements.settingsHandle.value.trim(),
+      description: elements.settingsDescription.value.trim(),
+      profile_picture_url: elements.settingsPfp.value.trim(),
+      banner_url: elements.settingsBanner.value.trim()
+    };
+
+    elements.saveSettingsBtn.disabled = true;
+    elements.saveSettingsBtn.textContent = 'Saving...';
+
+    apiRequest('/users/settings', 'POST', settings, function(err, response) {
+      elements.saveSettingsBtn.disabled = false;
+      elements.saveSettingsBtn.textContent = 'Save';
+
+      if (err) {
+        alert('Error saving settings: ' + (err.error || 'Unknown error'));
+        return;
+      }
+
+      state.user = response.user;
+      localStorage.setItem('yt_tycoon_user', JSON.stringify(state.user));
+      updateStudioHeader();
+      alert('Settings saved!');
+    });
+  }
+
+  function loadChannelData() {
+    var user = state.user;
+    var displayName = user.display_name || user.channel_name || user.username;
+    var handle = user.handle || '@' + user.username;
+    var bannerText = user.description || 'Welcome to my channel!';
+
+    if (user.banner_url) {
+      elements.channelBanner.style.backgroundImage = 'url(' + user.banner_url + ')';
+      elements.channelBanner.style.backgroundSize = 'cover';
+      elements.bannerText.style.display = 'none';
+    } else {
+      elements.channelBanner.style.background = '#0f0f0f';
+      elements.bannerText.textContent = bannerText;
+      elements.bannerText.style.display = 'block';
     }
 
-    elements.leaderboardList.innerHTML = html;
-  }
+    if (user.profile_picture_url) {
+      elements.channelPfpLarge.style.backgroundImage = 'url(' + user.profile_picture_url + ')';
+      elements.channelPfpLarge.style.backgroundSize = 'cover';
+    }
 
-  // Session Management
-  function startSession() {
-    apiRequest('/users/session-start', 'POST', {}, function(err) {
-      if (err) console.error('Error starting session', err);
+    elements.channelDisplayName.textContent = displayName;
+    elements.channelHandle.textContent = handle;
+    elements.channelStats.textContent = formatNumber(user.subscribers) + ' subscribers • ' + formatNumber(user.totalViews) + ' views';
+    elements.channelDescription.textContent = user.description || '';
+
+    apiRequest('/videos', 'GET', null, function(err, response) {
+      if (err) return;
+
+      var publishedVideos = response.videos.filter(function(v) { return v.status === 'published'; });
+
+      if (publishedVideos.length > 0) {
+        elements.featuredVideo.innerHTML = renderChannelVideo(publishedVideos[0], true);
+      }
+
+      elements.channelVideos.innerHTML = publishedVideos.map(function(v) {
+        return renderChannelVideo(v, false);
+      }).join('');
     });
-
-    setInterval(function() {
-      apiRequest('/users/session-activity', 'POST', {}, function(err) {
-        if (err) console.error('Error updating activity', err);
-      });
-    }, 30000); // Every 30 seconds
   }
 
-  // Utility Functions
+  function renderChannelVideo(video, isFeatured) {
+    if (isFeatured) {
+      return '<div class="yt-video-item" style="background: none; padding: 0;">' +
+        '<div class="yt-video-thumbnail" style="width: 100%; height: 360px; border-radius: 0;"></div>' +
+        '<div class="yt-video-info" style="padding: 16px;">' +
+        '<div class="yt-video-title" style="font-size: 18px;">' + escapeHtml(video.title) + '</div>' +
+        '<div class="yt-video-meta">' + formatNumber(video.views) + ' views • ' + formatDate(video.publishedAt) + '</div>' +
+        '</div></div>';
+    }
+
+    return '<div class="yt-video-item">' +
+      '<div class="yt-video-thumbnail"></div>' +
+      '<div class="yt-video-info">' +
+      '<div class="yt-video-title">' + escapeHtml(video.title) + '</div>' +
+      '<div class="yt-video-meta">' + formatNumber(video.views) + ' views • ' + formatDate(video.publishedAt) + '</div>' +
+      '</div></div>';
+  }
+
   function formatNumber(num) {
     if (num >= 1000000) {
       return (num / 1000000).toFixed(1) + 'M';
@@ -676,27 +725,95 @@
     return div.innerHTML;
   }
 
-  // Handle page visibility for offline progress
-  document.addEventListener('visibilitychange', function() {
-    if (document.hidden) {
-      if (state.progressInterval) {
-        clearInterval(state.progressInterval);
-        state.progressInterval = null;
+  function loadMonetizationStatus() {
+    apiRequest('/users/monetization-status', 'GET', null, function(err, response) {
+      if (err) {
+        console.error('Error loading monetization status', err);
+        return;
       }
-      apiRequest('/users/session-end', 'POST', {}, function(err) {
-        if (err) console.error('Error ending session', err);
-      });
-    } else {
-      if (state.user) {
-        loadUserData();
-        if (state.activeVideo) {
-          showVideoProgress(state.activeVideo.id);
-        }
-      }
-    }
-  });
 
-  // Initialize
+      updateMonetizationUI(response);
+    });
+  }
+
+  function updateMonetizationUI(data) {
+    var statusContent = document.getElementById('monetization-status-content');
+    var subsIcon = document.getElementById('req-subs-icon');
+    var hoursIcon = document.getElementById('req-hours-icon');
+    var subsStatus = document.getElementById('req-subs-status');
+    var hoursStatus = document.getElementById('req-hours-status');
+
+    // Update requirement icons
+    subsIcon.textContent = data.subscribers >= 1000 ? '✅' : '⬜';
+    hoursIcon.textContent = data.watchHours >= 4000 ? '✅' : '⬜';
+
+    // Update requirement status text
+    subsStatus.textContent = formatNumber(data.subscribers) + ' / 1,000';
+    hoursStatus.textContent = data.watchHours.toFixed(1) + ' / 4,000 hours';
+
+    // Update status content
+    var statusHtml = '';
+    var statusClass = '';
+
+    switch (data.monetizationStatus) {
+      case 'none':
+        statusClass = 'status-none';
+        if (data.isEligible) {
+          statusHtml = '<div class="yt-monetization-status">' +
+            '<span class="yt-status-badge status-eligible">Eligible</span>' +
+            '<p class="yt-status-text">You meet all requirements! Apply now to start earning.</p>' +
+            '<button id="apply-monetization-btn" class="yt-apply-btn">Apply for Monetization</button>' +
+            '</div>';
+        } else {
+          statusHtml = '<div class="yt-monetization-status">' +
+            '<span class="yt-status-badge status-none">Not Eligible</span>' +
+            '<p class="yt-status-text">You need ' + formatNumber(data.subscribersNeeded) + ' more subscribers and ' + data.watchHoursNeeded.toFixed(1) + ' more watch hours to apply.</p>' +
+            '</div>';
+        }
+        break;
+      case 'pending':
+        statusClass = 'status-pending';
+        statusHtml = '<div class="yt-monetization-status">' +
+          '<span class="yt-status-badge status-pending">Pending Review</span>' +
+          '<p class="yt-status-text">Your application is under review. This typically takes 24 hours.</p>' +
+          '</div>';
+        break;
+      case 'approved':
+        statusClass = 'status-approved';
+        statusHtml = '<div class="yt-monetization-status">' +
+          '<span class="yt-status-badge status-approved">Monetized</span>' +
+          '<p class="yt-status-text">Congratulations! Your channel is monetized. You\'ll earn revenue from your videos.</p>' +
+          '</div>';
+        break;
+      case 'rejected':
+        statusClass = 'status-rejected';
+        statusHtml = '<div class="yt-monetization-status">' +
+          '<span class="yt-status-badge status-rejected">Rejected</span>' +
+          '<p class="yt-status-text">Your application was rejected. Please improve your channel and try again later.</p>' +
+          '</div>';
+        break;
+    }
+
+    statusContent.innerHTML = statusHtml;
+
+    // Bind apply button event
+    var applyBtn = document.getElementById('apply-monetization-btn');
+    if (applyBtn) {
+      applyBtn.addEventListener('click', handleApplyMonetization);
+    }
+  }
+
+  function handleApplyMonetization() {
+    apiRequest('/users/monetization-apply', 'POST', {}, function(err, response) {
+      if (err) {
+        alert('Error applying: ' + (err.error || 'Unknown error'));
+        return;
+      }
+      alert(response.message);
+      loadMonetizationStatus();
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', init);
 
 })();

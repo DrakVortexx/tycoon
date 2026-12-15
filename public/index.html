@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="format-detection" content="telephone=no">
-  <title>YouTuber Tycoon</title>
+  <title>YouTube Studio</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -16,12 +16,12 @@
           <div class="play-icon">
             <div class="play-triangle"></div>
           </div>
-          <h1 class="game-title">YouTuber Tycoon</h1>
-          <p class="game-tagline">Build your YouTube empire</p>
+          <h1 class="game-title">YouTube Studio</h1>
+          <p class="game-tagline">Manage your YouTube channel</p>
         </div>
         <div class="auth-buttons">
-          <button id="goto-login" class="auth-btn auth-btn-primary">Login</button>
-          <button id="goto-register" class="auth-btn auth-btn-secondary">Register</button>
+          <button id="goto-login" class="auth-btn auth-btn-primary">Sign in</button>
+          <button id="goto-register" class="auth-btn auth-btn-secondary">Create account</button>
         </div>
       </div>
     </div>
@@ -30,11 +30,11 @@
     <div id="login-screen" class="screen hidden">
       <div class="auth-form-container">
         <button id="back-to-landing" class="back-btn">← Back</button>
-        <h2 class="form-title">Welcome Back</h2>
-        <p class="form-subtitle">Login to continue your journey</p>
+        <h2 class="form-title">Sign in</h2>
+        <p class="form-subtitle">to continue to YouTube Studio</p>
         <input type="email" id="login-email" placeholder="Email" class="input-field">
         <input type="password" id="login-password" placeholder="Password" class="input-field">
-        <button id="login-btn" class="btn btn-primary">Login</button>
+        <button id="login-btn" class="btn btn-primary">Next</button>
         <div id="login-error" class="error-message hidden"></div>
       </div>
     </div>
@@ -43,165 +43,417 @@
     <div id="register-screen" class="screen hidden">
       <div class="auth-form-container">
         <button id="back-to-landing-reg" class="back-btn">← Back</button>
-        <h2 class="form-title">Create Account</h2>
-        <p class="form-subtitle">Start your YouTube journey today</p>
+        <h2 class="form-title">Create account</h2>
+        <p class="form-subtitle">to continue to YouTube Studio</p>
         <input type="text" id="reg-username" placeholder="Username" class="input-field">
         <input type="email" id="reg-email" placeholder="Email" class="input-field">
         <input type="password" id="reg-password" placeholder="Password" class="input-field">
         <input type="text" id="reg-channel" placeholder="Channel Name (optional)" class="input-field">
-        <button id="register-btn" class="btn btn-primary">Register</button>
+        <button id="register-btn" class="btn btn-primary">Create</button>
         <div id="register-error" class="error-message hidden"></div>
       </div>
     </div>
 
-    <!-- Main Game Screen -->
-    <div id="game-screen" class="screen hidden">
-      <!-- Top Header -->
-      <div class="yt-header">
-        <div class="yt-header-left">
-          <div class="yt-logo">
-            <div class="yt-play-btn"></div>
-            <span class="yt-logo-text">YouTube Studio</span>
+    <!-- Main Studio Screen -->
+    <div id="studio-screen" class="screen hidden">
+      <!-- Top Bar -->
+      <div class="yt-studio-topbar">
+        <div class="yt-studio-topbar-left">
+          <button class="yt-menu-btn">☰</button>
+          <div class="yt-studio-logo">
+            <div class="yt-play-btn-small"></div>
+            <span>Studio</span>
           </div>
         </div>
-        <div class="yt-header-right">
-          <div class="yt-profile">
-            <div class="yt-avatar"></div>
-            <span id="header-channel-name" class="yt-channel-name"></span>
+        <div class="yt-studio-topbar-center">
+          <div class="yt-search-bar">
+            <input type="text" placeholder="Search across your channel" class="yt-search-input">
+            <button class="yt-search-btn">🔍</button>
           </div>
+        </div>
+        <div class="yt-studio-topbar-right">
+          <button class="yt-icon-btn">📤</button>
+          <button class="yt-icon-btn">🔴</button>
+          <button class="yt-icon-btn">🔔</button>
+          <button class="yt-create-btn">CREATE</button>
+          <button id="view-channel-btn" class="yt-channel-link">View your channel</button>
+          <div class="yt-profile-pic" id="studio-profile-pic"></div>
         </div>
       </div>
 
-      <div class="yt-main-container">
-        <!-- Sidebar Navigation -->
-        <div class="yt-sidebar">
-          <button class="yt-nav-item active" data-screen="dashboard">
-            <div class="yt-nav-icon yt-icon-dashboard"></div>
-            <span>Dashboard</span>
-          </button>
-          <button class="yt-nav-item" data-screen="videos">
-            <div class="yt-nav-icon yt-icon-videos"></div>
-            <span>Videos</span>
-          </button>
-          <button class="yt-nav-item" data-screen="create">
-            <div class="yt-nav-icon yt-icon-create"></div>
-            <span>Create</span>
-          </button>
-          <button class="yt-nav-item" data-screen="leaderboard">
-            <div class="yt-nav-icon yt-icon-leaderboard"></div>
-            <span>Leaderboard</span>
-          </button>
-          <div class="yt-sidebar-divider"></div>
-          <button class="yt-nav-item yt-nav-logout" id="logout-btn">
-            <div class="yt-nav-icon yt-icon-logout"></div>
-            <span>Sign out</span>
-          </button>
+      <div class="yt-studio-main">
+        <!-- Sidebar -->
+        <div class="yt-studio-sidebar">
+          <div class="yt-channel-section">
+            <div class="yt-channel-avatar" id="sidebar-avatar"></div>
+            <a href="#" id="sidebar-channel-name" class="yt-channel-link-text">Your channel</a>
+          </div>
+          <nav class="yt-sidebar-nav">
+            <a href="#" class="yt-nav-item active" data-screen="dashboard">
+              <span class="yt-nav-icon">📊</span>
+              <span>Dashboard</span>
+            </a>
+            <a href="#" class="yt-nav-item" data-screen="content">
+              <span class="yt-nav-icon">📹</span>
+              <span>Content</span>
+            </a>
+            <a href="#" class="yt-nav-item" data-screen="playlists">
+              <span class="yt-nav-icon">📚</span>
+              <span>Playlists</span>
+            </a>
+            <a href="#" class="yt-nav-item" data-screen="analytics">
+              <span class="yt-nav-icon">📈</span>
+              <span>Analytics</span>
+            </a>
+            <a href="#" class="yt-nav-item" data-screen="comments">
+              <span class="yt-nav-icon">💬</span>
+              <span>Comments</span>
+            </a>
+            <a href="#" class="yt-nav-item" data-screen="subtitles">
+              <span class="yt-nav-icon">📝</span>
+              <span>Subtitles</span>
+            </a>
+            <a href="#" class="yt-nav-item" data-screen="copyright">
+              <span class="yt-nav-icon">©️</span>
+              <span>Copyright</span>
+            </a>
+            <a href="#" class="yt-nav-item" data-screen="monetization">
+              <span class="yt-nav-icon">💰</span>
+              <span>Monetization</span>
+            </a>
+            <a href="#" class="yt-nav-item" data-screen="settings">
+              <span class="yt-nav-icon">⚙️</span>
+              <span>Settings</span>
+            </a>
+            <a href="#" class="yt-nav-item" data-screen="feedback">
+              <span class="yt-nav-icon">📧</span>
+              <span>Send feedback</span>
+            </a>
+          </nav>
         </div>
 
         <!-- Main Content -->
-        <div class="yt-content">
+        <div class="yt-studio-content">
           <!-- Dashboard Tab -->
-          <div id="dashboard-tab" class="yt-tab active">
-            <h2 class="yt-page-title">Channel analytics</h2>
+          <div id="dashboard-tab" class="yt-studio-tab active">
+            <h1 class="yt-page-title">Channel dashboard</h1>
 
-            <!-- Stats Cards -->
-            <div class="yt-stats-cards">
-              <div class="yt-stat-card">
-                <div class="yt-stat-header">
-                  <span class="yt-stat-label">Subscribers</span>
-                  <div class="yt-stat-icon yt-icon-subs"></div>
-                </div>
-                <p id="dash-subs" class="yt-stat-value">0</p>
-                <span class="yt-stat-change">+0 last 28 days</span>
-              </div>
-              <div class="yt-stat-card">
-                <div class="yt-stat-header">
-                  <span class="yt-stat-label">Views</span>
-                  <div class="yt-stat-icon yt-icon-views"></div>
-                </div>
-                <p id="dash-views" class="yt-stat-value">0</p>
-                <span class="yt-stat-change">+0 last 28 days</span>
-              </div>
-              <div class="yt-stat-card">
-                <div class="yt-stat-header">
-                  <span class="yt-stat-label">Revenue</span>
-                  <div class="yt-stat-icon yt-icon-revenue"></div>
-                </div>
-                <p id="dash-currency" class="yt-stat-value">$0.00</p>
-                <span class="yt-stat-change">+$0.00 last 28 days</span>
+            <!-- Latest Video Performance -->
+            <div class="yt-card">
+              <h2 class="yt-card-title">Latest video performance</h2>
+              <div id="latest-video" class="yt-latest-video">
+                <p class="yt-empty-state">No videos yet. Create your first video!</p>
               </div>
             </div>
 
-            <!-- Active Videos Section -->
-            <div class="yt-section">
-              <h3 class="yt-section-title">Recent uploads</h3>
-              <div id="active-videos-list" class="yt-video-list">
-                <p class="yt-empty-state">No active videos. Start creating one!</p>
+            <!-- New Achievement -->
+            <div class="yt-card yt-achievement-card">
+              <h2 class="yt-card-title">New achievement</h2>
+              <div class="yt-achievement-content">
+                <div class="yt-achievement-icon">🏆</div>
+                <div class="yt-achievement-text">
+                  <div class="yt-achievement-title" id="achievement-title">Welcome!</div>
+                  <div class="yt-achievement-desc" id="achievement-desc">Start your YouTube journey by creating your first video.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Channel Analytics -->
+            <div class="yt-card">
+              <h2 class="yt-card-title">Channel analytics</h2>
+              <div class="yt-analytics-grid">
+                <div class="yt-analytics-item">
+                  <span class="yt-analytics-label">Current subscribers</span>
+                  <span id="dash-subs" class="yt-analytics-value">0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Summary (Last 28 days) -->
+            <div class="yt-card">
+              <h2 class="yt-card-title">Summary</h2>
+              <p class="yt-summary-period">Last 28 days</p>
+              <div class="yt-summary-grid">
+                <div class="yt-summary-item">
+                  <span class="yt-summary-label">Views</span>
+                  <span id="summary-views" class="yt-summary-value">0</span>
+                </div>
+                <div class="yt-summary-item">
+                  <span class="yt-summary-label">Watch time (hours)</span>
+                  <span id="summary-watchtime" class="yt-summary-value">0</span>
+                </div>
+                <div class="yt-summary-item">
+                  <span class="yt-summary-label">Estimated revenue</span>
+                  <span id="summary-revenue" class="yt-summary-value">$0.00</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- News -->
+            <div class="yt-card">
+              <h2 class="yt-card-title">News</h2>
+              <div id="news-content" class="yt-news-content">
+                <div class="yt-news-item">
+                  <div class="yt-news-icon">📢</div>
+                  <div class="yt-news-text">
+                    <div class="yt-news-title">YouTube Studio updates</div>
+                    <div class="yt-news-desc">New features coming soon to help you grow your channel.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ideas for you -->
+            <div class="yt-card">
+              <h2 class="yt-card-title">Ideas for you</h2>
+              <div id="ideas-content" class="yt-ideas-content">
+                <div class="yt-idea-item">
+                  <div class="yt-idea-icon">💡</div>
+                  <div class="yt-idea-text">
+                    <div class="yt-idea-title">Create a tutorial</div>
+                    <div class="yt-idea-desc">Tutorials get 3x more views on average.</div>
+                  </div>
+                </div>
+                <div class="yt-idea-item">
+                  <div class="yt-idea-icon">🎮</div>
+                  <div class="yt-idea-text">
+                    <div class="yt-idea-title">Try gaming content</div>
+                    <div class="yt-idea-desc">Gaming is trending this week.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Top Videos -->
+            <div class="yt-card">
+              <h2 class="yt-card-title">Top videos</h2>
+              <div id="top-videos" class="yt-video-list">
+                <p class="yt-empty-state">No videos yet</p>
+              </div>
+            </div>
+
+            <!-- Published Videos -->
+            <div class="yt-card">
+              <h2 class="yt-card-title">Published videos</h2>
+              <div id="published-videos" class="yt-video-list">
+                <p class="yt-empty-state">No videos yet</p>
               </div>
             </div>
           </div>
 
-          <!-- Videos Tab -->
-          <div id="videos-tab" class="yt-tab">
-            <h2 class="yt-page-title">Videos</h2>
-            <div id="videos-list" class="yt-video-list">
+          <!-- Content Tab -->
+          <div id="content-tab" class="yt-studio-tab">
+            <h1 class="yt-page-title">Content</h1>
+            <div class="yt-content-toolbar">
+              <button id="create-video-btn" class="yt-create-video-btn">Create video</button>
+            </div>
+            <div id="all-videos" class="yt-video-list">
               <p class="yt-empty-state">No videos yet. Create your first video!</p>
             </div>
           </div>
 
-          <!-- Create Tab -->
-          <div id="create-tab" class="yt-tab">
-            <h2 class="yt-page-title">Create video</h2>
-
-            <div id="video-planning" class="yt-create-form">
+          <!-- Settings Tab -->
+          <div id="settings-tab" class="yt-studio-tab">
+            <h1 class="yt-page-title">Channel settings</h1>
+            <div class="yt-settings-card">
+              <h2 class="yt-settings-title">Basic info</h2>
               <div class="yt-form-group">
-                <label class="yt-label">Title</label>
-                <input type="text" id="video-title" class="yt-input" placeholder="Enter video title">
+                <label class="yt-label">Channel name</label>
+                <input type="text" id="settings-channel-name" class="yt-input">
               </div>
               <div class="yt-form-group">
-                <label class="yt-label">Topic</label>
-                <select id="video-topic" class="yt-input">
-                  <option value="">Select a topic</option>
-                  <option value="gaming">Gaming</option>
-                  <option value="vlog">Vlog</option>
-                  <option value="tutorial">Tutorial</option>
-                  <option value="review">Review</option>
-                  <option value="comedy">Comedy</option>
-                  <option value="music">Music</option>
-                  <option value="tech">Tech</option>
-                  <option value="lifestyle">Lifestyle</option>
-                </select>
+                <label class="yt-label">Handle</label>
+                <input type="text" id="settings-handle" class="yt-input" placeholder="@username">
               </div>
               <div class="yt-form-group">
                 <label class="yt-label">Description</label>
-                <textarea id="video-description" class="yt-input yt-textarea" placeholder="Video description" rows="4"></textarea>
+                <textarea id="settings-description" class="yt-input yt-textarea" rows="4"></textarea>
               </div>
-              <button id="plan-video-btn" class="yt-btn yt-btn-primary">Create</button>
-            </div>
-
-            <div id="video-progress" class="yt-progress-section hidden">
-              <h3 class="yt-section-title">Video progress</h3>
-              <div class="yt-progress-card">
-                <div class="yt-progress-bar">
-                  <div id="progress-fill" class="yt-progress-fill"></div>
-                </div>
-                <p id="progress-text" class="yt-progress-text">0%</p>
-                <p id="phase-info" class="yt-phase-info"></p>
-                <p id="time-remaining" class="yt-time-remaining"></p>
-                <button id="next-phase-btn" class="yt-btn yt-btn-primary hidden">Continue</button>
+              <div class="yt-form-group">
+                <label class="yt-label">Profile picture URL</label>
+                <input type="text" id="settings-pfp" class="yt-input" placeholder="https://...">
               </div>
+              <div class="yt-form-group">
+                <label class="yt-label">Banner URL</label>
+                <input type="text" id="settings-banner" class="yt-input" placeholder="https://...">
+              </div>
+              <button id="save-settings-btn" class="yt-btn yt-btn-primary">Save</button>
             </div>
           </div>
 
-          <!-- Leaderboard Tab -->
-          <div id="leaderboard-tab" class="yt-tab">
-            <h2 class="yt-page-title">Leaderboard</h2>
-            <div id="leaderboard-list" class="yt-leaderboard-list">
-              <p class="yt-empty-state">Loading leaderboard...</p>
+          <!-- Other tabs placeholder -->
+          <div id="playlists-tab" class="yt-studio-tab">
+            <h1 class="yt-page-title">Playlists</h1>
+            <p class="yt-empty-state">Coming soon</p>
+          </div>
+          <div id="analytics-tab" class="yt-studio-tab">
+            <h1 class="yt-page-title">Analytics</h1>
+            <p class="yt-empty-state">Coming soon</p>
+          </div>
+          <div id="comments-tab" class="yt-studio-tab">
+            <h1 class="yt-page-title">Comments</h1>
+            <p class="yt-empty-state">Coming soon</p>
+          </div>
+          <div id="subtitles-tab" class="yt-studio-tab">
+            <h1 class="yt-page-title">Subtitles</h1>
+            <p class="yt-empty-state">Coming soon</p>
+          </div>
+          <div id="copyright-tab" class="yt-studio-tab">
+            <h1 class="yt-page-title">Copyright</h1>
+            <p class="yt-empty-state">Coming soon</p>
+          </div>
+          <div id="monetization-tab" class="yt-studio-tab">
+            <h1 class="yt-page-title">Monetization</h1>
+
+            <!-- Monetization Status Card -->
+            <div class="yt-card">
+              <h2 class="yt-card-title">YouTube Partner Program</h2>
+              <div id="monetization-status-content">
+                <p class="yt-empty-state">Loading...</p>
+              </div>
             </div>
+
+            <!-- Requirements Card -->
+            <div class="yt-card">
+              <h2 class="yt-card-title">Requirements</h2>
+              <div class="yt-requirements-list">
+                <div class="yt-requirement-item">
+                  <div class="yt-requirement-icon" id="req-subs-icon">⬜</div>
+                  <div class="yt-requirement-text">
+                    <div class="yt-requirement-title">1,000 subscribers</div>
+                    <div class="yt-requirement-status" id="req-subs-status">0 / 1,000</div>
+                  </div>
+                </div>
+                <div class="yt-requirement-item">
+                  <div class="yt-requirement-icon" id="req-hours-icon">⬜</div>
+                  <div class="yt-requirement-text">
+                    <div class="yt-requirement-title">4,000 public watch hours</div>
+                    <div class="yt-requirement-status" id="req-hours-status">0 / 4,000 hours</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Revenue Info Card -->
+            <div class="yt-card">
+              <h2 class="yt-card-title">Estimated Earnings</h2>
+              <div class="yt-revenue-info">
+                <p class="yt-revenue-text">Once monetized, you'll earn based on your video topic:</p>
+                <ul class="yt-rpm-list">
+                  <li><strong>Gaming:</strong> $1.50 per 1,000 views</li>
+                  <li><strong>Vlogs:</strong> $2.50 per 1,000 views</li>
+                  <li><strong>Tutorials:</strong> $4.00 per 1,000 views</li>
+                  <li><strong>Tech:</strong> $3.50 per 1,000 views</li>
+                  <li><strong>Reviews:</strong> $3.00 per 1,000 views</li>
+                  <li><strong>Comedy:</strong> $2.00 per 1,000 views</li>
+                  <li><strong>Music:</strong> $1.00 per 1,000 views</li>
+                  <li><strong>Lifestyle:</strong> $2.50 per 1,000 views</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div id="feedback-tab" class="yt-studio-tab">
+            <h1 class="yt-page-title">Send feedback</h1>
+            <p class="yt-empty-state">Coming soon</p>
           </div>
         </div>
       </div>
+
+      <!-- Create Video Modal -->
+      <div id="create-modal" class="yt-modal hidden">
+        <div class="yt-modal-content">
+          <div class="yt-modal-header">
+            <h2>Create video</h2>
+            <button id="close-modal" class="yt-modal-close">×</button>
+          </div>
+          <div class="yt-modal-body">
+            <div class="yt-form-group">
+              <label class="yt-label">Title</label>
+              <input type="text" id="video-title" class="yt-input" placeholder="Enter video title">
+            </div>
+            <div class="yt-form-group">
+              <label class="yt-label">Topic</label>
+              <select id="video-topic" class="yt-input">
+                <option value="">Select a topic</option>
+                <option value="gaming">Gaming</option>
+                <option value="vlog">Vlog</option>
+                <option value="tutorial">Tutorial</option>
+                <option value="review">Review</option>
+                <option value="comedy">Comedy</option>
+                <option value="music">Music</option>
+                <option value="tech">Tech</option>
+                <option value="lifestyle">Lifestyle</option>
+              </select>
+            </div>
+            <div class="yt-form-group">
+              <label class="yt-label">Description</label>
+              <textarea id="video-description" class="yt-input yt-textarea" placeholder="Video description" rows="4"></textarea>
+            </div>
+            <button id="plan-video-btn" class="yt-btn yt-btn-primary">Create video</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Channel View Screen -->
+    <div id="channel-screen" class="screen hidden">
+      <!-- Banner -->
+      <div class="yt-channel-banner" id="channel-banner">
+        <div class="yt-banner-text" id="banner-text"></div>
+      </div>
+
+      <!-- Channel Info -->
+      <div class="yt-channel-info">
+        <div class="yt-channel-header">
+          <div class="yt-channel-pfp" id="channel-pfp-large"></div>
+          <div class="yt-channel-details">
+            <div class="yt-channel-name-row">
+              <h1 class="yt-channel-name" id="channel-display-name"></h1>
+              <span class="yt-verified-badge">✓</span>
+            </div>
+            <p class="yt-channel-handle" id="channel-handle"></p>
+            <p class="yt-channel-stats" id="channel-stats"></p>
+            <p class="yt-channel-description" id="channel-description"></p>
+            <div class="yt-channel-links" id="channel-links"></div>
+          </div>
+          <div class="yt-channel-actions">
+            <button class="yt-subscribe-btn">Subscribe</button>
+            <button class="yt-join-btn">⭐ Join</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Channel Navigation -->
+      <div class="yt-channel-nav">
+        <a href="#" class="yt-channel-nav-item active">Home</a>
+        <a href="#" class="yt-channel-nav-item">Videos</a>
+        <a href="#" class="yt-channel-nav-item">Shorts</a>
+        <a href="#" class="yt-channel-nav-item">Shows</a>
+        <a href="#" class="yt-channel-nav-item">Posts</a>
+        <button class="yt-channel-search">🔍</button>
+      </div>
+
+      <!-- Channel Content -->
+      <div class="yt-channel-content">
+        <!-- Featured Video -->
+        <div id="featured-video" class="yt-featured-video">
+          <p class="yt-empty-state">No featured video</p>
+        </div>
+
+        <!-- New Uploads -->
+        <div class="yt-section">
+          <div class="yt-section-header">
+            <h2 class="yt-section-title">New uploads</h2>
+            <button class="yt-play-all-btn">Play all</button>
+          </div>
+          <div id="channel-videos" class="yt-video-grid">
+            <p class="yt-empty-state">No videos yet</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Back to Studio Button -->
+      <button id="back-to-studio" class="yt-back-btn">← Back to Studio</button>
     </div>
   </div>
 

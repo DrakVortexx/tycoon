@@ -102,29 +102,59 @@ Open your browser and navigate to:
 
 ### Creating a Video
 
-1. Go to the "Create" tab
-2. Enter a video title
-3. Select a topic (Gaming, Vlog, Tutorial, etc.)
-4. Add a description (optional)
-5. Click "Plan Video"
+1. Go to the "Content" tab
+2. Click "Create video"
+3. Enter a video title
+4. Select a topic (Gaming, Vlog, Tutorial, etc.)
+5. Add a description (optional)
+6. Click "Create video"
 
 ### Video Creation Phases
 
-Once planned, your video goes through 4 phases (15 minutes each):
+Once planned, your video automatically goes through 4 phases (1 minute each for faster gameplay):
 
 1. **Planning** - Review your video plan
-2. **Recording** - Record the footage (15 min)
-3. **Voiceover** - Add voice commentary (15 min)
-4. **Editing** - Edit the video (15 min)
-5. **Uploading** - Upload to YouTube (15 min)
+2. **Recording** - Record the footage
+3. **Voiceover** - Add voice commentary
+4. **Editing** - Edit the video
+5. **Uploading** - Upload to YouTube
 
-Each phase requires you to click "Start Next Phase" when the previous one completes. The progress bar shows real-time progress.
+**Note:** Phases now auto-advance automatically when complete - no manual clicking required! The progress bar shows real-time progress.
 
 ### Offline Progress
 
 - Video creation continues in real-time even when you're offline
 - When you return, the game calculates how much progress was made
-- If a phase completed while you were away, you can start the next one immediately
+- If a phase completed while you were away, it auto-advances to the next phase
+
+### Monetization
+
+To earn money from your videos, you need to join the YouTube Partner Program:
+
+**Requirements:**
+- 1,000 subscribers
+- 4,000 public watch hours
+
+**How to Apply:**
+1. Go to the "Monetization" tab
+2. Check your eligibility status
+3. Once eligible, click "Apply for Monetization"
+4. Wait for approval (typically 24 hours in-game)
+
+**Earnings by Topic (RPM - Revenue Per 1,000 Views):**
+- Gaming: $1.50 per 1k views
+- Vlogs: $2.50 per 1k views
+- Tutorials: $4.00 per 1k views
+- Tech: $3.50 per 1k views
+- Reviews: $3.00 per 1k views
+- Comedy: $2.00 per 1k views
+- Music: $1.00 per 1k views
+- Lifestyle: $2.50 per 1k views
+
+**Realistic Growth:**
+- Videos continue to gain views over time (view growth simulation)
+- Subscriber growth is based on views (5-15% conversion rate)
+- Watch hours are tracked based on video duration and average watch time
 
 ### Leaderboard
 
@@ -134,9 +164,9 @@ Each phase requires you to click "Start Next Phase" when the previous one comple
 
 ### Earning Currency
 
-- Views on your published videos generate revenue
-- More subscribers = more views = more currency
-- Currency can be used for future features (upgrades, equipment, etc.)
+- Only monetized channels earn revenue from views
+- Revenue is calculated based on video topic and view count
+- Currency accumulates in your account balance
 
 ## Database Schema
 
@@ -216,11 +246,13 @@ Potential features to add:
 - Video upgrades (better equipment, editing software)
 - Sponsorships and brand deals
 - Collab videos with other players
-- Channel customization
-- Video analytics dashboard
+- Channel customization (more options)
+- Advanced video analytics dashboard
 - Multiple video types with different durations
-- Achievement system
+- More achievements
 - Daily challenges
+- Super Chat and memberships
+- Merchandise shelf
 
 ## License
 
