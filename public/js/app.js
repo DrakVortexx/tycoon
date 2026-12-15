@@ -52,13 +52,11 @@
     elements.regChannel = document.getElementById('reg-channel');
     elements.registerError = document.getElementById('register-error');
 
-    elements.channelName = document.getElementById('channel-name');
-    elements.subscriberCount = document.getElementById('subscriber-count');
-    elements.currencyAmount = document.getElementById('currency-amount');
+    elements.headerChannelName = document.getElementById('header-channel-name');
     elements.logoutBtn = document.getElementById('logout-btn');
 
-    elements.navBtns = document.querySelectorAll('.nav-btn');
-    elements.tabContents = document.querySelectorAll('.tab-content');
+    elements.navBtns = document.querySelectorAll('.yt-nav-item:not(.yt-nav-logout)');
+    elements.tabContents = document.querySelectorAll('.yt-tab');
 
     elements.dashSubs = document.getElementById('dash-subs');
     elements.dashViews = document.getElementById('dash-views');
@@ -338,9 +336,7 @@
   }
 
   function updateHeader() {
-    elements.channelName.textContent = state.user.channelName;
-    elements.subscriberCount.textContent = formatNumber(state.user.subscribers) + ' subs';
-    elements.currencyAmount.textContent = '$' + state.user.currency.toFixed(2);
+    elements.headerChannelName.textContent = state.user.channelName;
   }
 
   function loadUserStats() {
@@ -363,17 +359,20 @@
 
   function renderActiveVideos(videos) {
     if (!videos || videos.length === 0) {
-      elements.activeVideosList.innerHTML = '<p class="empty-state">No active videos. Start creating one!</p>';
+      elements.activeVideosList.innerHTML = '<p class="yt-empty-state">No active videos. Start creating one!</p>';
       return;
     }
 
     var html = '';
     for (var i = 0; i < videos.length; i++) {
       var video = videos[i];
-      html += '<div class="video-item">';
-      html += '<div class="video-title">' + escapeHtml(video.title) + '</div>';
-      html += '<div class="video-meta">Started: ' + formatDate(video.createdAt) + '</div>';
-      html += '<span class="video-status status-' + video.status + '">' + video.status.toUpperCase() + '</span>';
+      html += '<div class="yt-video-item">';
+      html += '<div class="yt-video-thumbnail"></div>';
+      html += '<div class="yt-video-info">';
+      html += '<div class="yt-video-title">' + escapeHtml(video.title) + '</div>';
+      html += '<div class="yt-video-meta">Started: ' + formatDate(video.createdAt) + '</div>';
+      html += '<span class="yt-video-status status-' + video.status + '">' + video.status + '</span>';
+      html += '</div>';
       html += '</div>';
     }
 
@@ -394,17 +393,20 @@
 
   function renderVideos(videos) {
     if (!videos || videos.length === 0) {
-      elements.videosList.innerHTML = '<p class="empty-state">No videos yet. Create your first video!</p>';
+      elements.videosList.innerHTML = '<p class="yt-empty-state">No videos yet. Create your first video!</p>';
       return;
     }
 
     var html = '';
     for (var i = 0; i < videos.length; i++) {
       var video = videos[i];
-      html += '<div class="video-item">';
-      html += '<div class="video-title">' + escapeHtml(video.title) + '</div>';
-      html += '<div class="video-meta">Views: ' + formatNumber(video.views) + ' | Likes: ' + video.likes + '</div>';
-      html += '<span class="video-status status-' + video.status + '">' + video.status.toUpperCase() + '</span>';
+      html += '<div class="yt-video-item">';
+      html += '<div class="yt-video-thumbnail"></div>';
+      html += '<div class="yt-video-info">';
+      html += '<div class="yt-video-title">' + escapeHtml(video.title) + '</div>';
+      html += '<div class="yt-video-meta">Views: ' + formatNumber(video.views) + ' | Likes: ' + video.likes + '</div>';
+      html += '<span class="yt-video-status status-' + video.status + '">' + video.status + '</span>';
+      html += '</div>';
       html += '</div>';
     }
 
@@ -572,22 +574,22 @@
 
   function renderLeaderboard(leaderboard) {
     if (!leaderboard || leaderboard.length === 0) {
-      elements.leaderboardList.innerHTML = '<p class="empty-state">No leaderboard data yet</p>';
+      elements.leaderboardList.innerHTML = '<p class="yt-empty-state">No leaderboard data yet</p>';
       return;
     }
 
     var html = '';
     for (var i = 0; i < leaderboard.length; i++) {
       var entry = leaderboard[i];
-      html += '<div class="leaderboard-item">';
-      html += '<div class="leaderboard-rank">' + entry.rank + '</div>';
-      html += '<div class="leaderboard-info">';
-      html += '<div class="leaderboard-name">' + escapeHtml(entry.username) + '</div>';
-      html += '<div class="leaderboard-channel">' + escapeHtml(entry.channelName) + '</div>';
+      html += '<div class="yt-leaderboard-item">';
+      html += '<div class="yt-leaderboard-rank">' + entry.rank + '</div>';
+      html += '<div class="yt-leaderboard-info">';
+      html += '<div class="yt-leaderboard-name">' + escapeHtml(entry.username) + '</div>';
+      html += '<div class="yt-leaderboard-channel">' + escapeHtml(entry.channelName) + '</div>';
       html += '</div>';
-      html += '<div class="leaderboard-stats">';
-      html += '<div class="leaderboard-subs">' + formatNumber(entry.subscribers) + ' subs</div>';
-      html += '<div class="leaderboard-views">' + formatNumber(entry.totalViews) + ' views</div>';
+      html += '<div class="yt-leaderboard-stats">';
+      html += '<div class="yt-leaderboard-subs">' + formatNumber(entry.subscribers) + ' subs</div>';
+      html += '<div class="yt-leaderboard-views">' + formatNumber(entry.totalViews) + ' views</div>';
       html += '</div>';
       html += '</div>';
     }
