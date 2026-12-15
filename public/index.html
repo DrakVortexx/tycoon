@@ -9,31 +9,48 @@
 </head>
 <body>
   <div id="app">
-    <!-- Auth Screen -->
-    <div id="auth-screen" class="screen">
-      <div class="auth-container">
-        <h1>YouTuber Tycoon</h1>
-        <p class="subtitle">Build your YouTube empire</p>
-
-        <div id="login-form" class="auth-form">
-          <h2>Login</h2>
-          <input type="email" id="login-email" placeholder="Email" class="input-field">
-          <input type="password" id="login-password" placeholder="Password" class="input-field">
-          <button id="login-btn" class="btn btn-primary">Login</button>
-          <p class="auth-switch">Don't have an account? <a href="#" id="show-register">Register</a></p>
+    <!-- Auth Landing Screen -->
+    <div id="auth-landing" class="screen">
+      <div class="auth-landing-container">
+        <div class="logo-container">
+          <div class="play-icon">
+            <div class="play-triangle"></div>
+          </div>
+          <h1 class="game-title">YouTuber Tycoon</h1>
+          <p class="game-tagline">Build your YouTube empire</p>
         </div>
-
-        <div id="register-form" class="auth-form hidden">
-          <h2>Register</h2>
-          <input type="text" id="reg-username" placeholder="Username" class="input-field">
-          <input type="email" id="reg-email" placeholder="Email" class="input-field">
-          <input type="password" id="reg-password" placeholder="Password" class="input-field">
-          <input type="text" id="reg-channel" placeholder="Channel Name (optional)" class="input-field">
-          <button id="register-btn" class="btn btn-primary">Register</button>
-          <p class="auth-switch">Already have an account? <a href="#" id="show-login">Login</a></p>
+        <div class="auth-buttons">
+          <button id="goto-login" class="auth-btn auth-btn-primary">Login</button>
+          <button id="goto-register" class="auth-btn auth-btn-secondary">Register</button>
         </div>
+      </div>
+    </div>
 
-        <div id="auth-error" class="error-message hidden"></div>
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen hidden">
+      <div class="auth-form-container">
+        <button id="back-to-landing" class="back-btn">← Back</button>
+        <h2 class="form-title">Welcome Back</h2>
+        <p class="form-subtitle">Login to continue your journey</p>
+        <input type="email" id="login-email" placeholder="Email" class="input-field">
+        <input type="password" id="login-password" placeholder="Password" class="input-field">
+        <button id="login-btn" class="btn btn-primary">Login</button>
+        <div id="login-error" class="error-message hidden"></div>
+      </div>
+    </div>
+
+    <!-- Register Screen -->
+    <div id="register-screen" class="screen hidden">
+      <div class="auth-form-container">
+        <button id="back-to-landing-reg" class="back-btn">← Back</button>
+        <h2 class="form-title">Create Account</h2>
+        <p class="form-subtitle">Start your YouTube journey today</p>
+        <input type="text" id="reg-username" placeholder="Username" class="input-field">
+        <input type="email" id="reg-email" placeholder="Email" class="input-field">
+        <input type="password" id="reg-password" placeholder="Password" class="input-field">
+        <input type="text" id="reg-channel" placeholder="Channel Name (optional)" class="input-field">
+        <button id="register-btn" class="btn btn-primary">Register</button>
+        <div id="register-error" class="error-message hidden"></div>
       </div>
     </div>
 

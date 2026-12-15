@@ -30,22 +30,27 @@
 
   // Cache DOM Elements
   function cacheElements() {
-    elements.authScreen = document.getElementById('auth-screen');
+    elements.authLanding = document.getElementById('auth-landing');
+    elements.loginScreen = document.getElementById('login-screen');
+    elements.registerScreen = document.getElementById('register-screen');
     elements.gameScreen = document.getElementById('game-screen');
 
-    elements.loginForm = document.getElementById('login-form');
-    elements.registerForm = document.getElementById('register-form');
+    elements.gotoLogin = document.getElementById('goto-login');
+    elements.gotoRegister = document.getElementById('goto-register');
+    elements.backToLanding = document.getElementById('back-to-landing');
+    elements.backToLandingReg = document.getElementById('back-to-landing-reg');
+
     elements.loginEmail = document.getElementById('login-email');
     elements.loginPassword = document.getElementById('login-password');
     elements.loginBtn = document.getElementById('login-btn');
+    elements.loginError = document.getElementById('login-error');
+
     elements.registerBtn = document.getElementById('register-btn');
     elements.regUsername = document.getElementById('reg-username');
     elements.regEmail = document.getElementById('reg-email');
     elements.regPassword = document.getElementById('reg-password');
     elements.regChannel = document.getElementById('reg-channel');
-    elements.showRegister = document.getElementById('show-register');
-    elements.showLogin = document.getElementById('show-login');
-    elements.authError = document.getElementById('auth-error');
+    elements.registerError = document.getElementById('register-error');
 
     elements.channelName = document.getElementById('channel-name');
     elements.subscriberCount = document.getElementById('subscriber-count');
@@ -77,15 +82,10 @@
 
   // Bind Events
   function bindEvents() {
-    elements.showRegister.addEventListener('click', function(e) {
-      e.preventDefault();
-      showRegisterForm();
-    });
-
-    elements.showLogin.addEventListener('click', function(e) {
-      e.preventDefault();
-      showLoginForm();
-    });
+    elements.gotoLogin.addEventListener('click', showLoginScreen);
+    elements.gotoRegister.addEventListener('click', showRegisterScreen);
+    elements.backToLanding.addEventListener('click', showAuthLanding);
+    elements.backToLandingReg.addEventListener('click', showAuthLanding);
 
     elements.loginBtn.addEventListener('click', handleLogin);
     elements.registerBtn.addEventListener('click', handleRegister);
@@ -116,43 +116,60 @@
         console.error('Error parsing stored user data', e);
         localStorage.removeItem('yt_tycoon_token');
         localStorage.removeItem('yt_tycoon_user');
-        showAuthScreen();
+        showAuthLanding();
       }
     } else {
-      showAuthScreen();
+      showAuthLanding();
     }
   }
 
   // Screen Management
-  function showAuthScreen() {
-    elements.authScreen.classList.remove('hidden');
+  function showAuthLanding() {
+    elements.authLanding.classList.remove('hidden');
+    elements.loginScreen.classList.add('hidden');
+    elements.registerScreen.classList.add('hidden');
     elements.gameScreen.classList.add('hidden');
   }
 
+  function showLoginScreen() {
+    elements.authLanding.classList.add('hidden');
+    elements.loginScreen.classList.remove('hidden');
+    elements.registerScreen.classList.add('hidden');
+    elements.gameScreen.classList.add('hidden');
+    hideLoginError();
+  }
+
+  function showRegisterScreen() {
+    elements.authLanding.classList.add('hidden');
+    elements.loginScreen.classList.add('hidden');
+    elements.registerScreen.classList.remove('hidden');
+    elements.gameScreen.classList.add('hidden');
+    hideRegisterError();
+  }
+
   function showGameScreen() {
-    elements.authScreen.classList.add('hidden');
+    elements.authLanding.classList.add('hidden');
+    elements.loginScreen.classList.add('hidden');
+    elements.registerScreen.classList.add('hidden');
     elements.gameScreen.classList.remove('hidden');
   }
 
-  function showLoginForm() {
-    elements.loginForm.classList.remove('hidden');
-    elements.registerForm.classList.add('hidden');
-    hideAuthError();
+  function showLoginError(message) {
+    elements.loginError.textContent = message;
+    elements.loginError.classList.remove('hidden');
   }
 
-  function showRegisterForm() {
-    elements.loginForm.classList.add('hidden');
-    elements.registerForm.classList.remove('hidden');
-    hideAuthError();
+  function hideLoginError() {
+    elements.loginError.classList.add('hidden');
   }
 
-  function showAuthError(message) {
-    elements.authError.textContent = message;
-    elements.authError.classList.remove('hidden');
+  function showRegisterError(message) {
+    elements.registerError.textContent = message;
+    elements.registerError.classList.remove('hidden');
   }
 
-  function hideAuthError() {
-    elements.authError.classList.add('hidden');
+  function hideRegisterError() {
+    elements.registerError.classList.add('hidden');
   }
 
   // API Helper
@@ -196,7 +213,7 @@
     var password = elements.loginPassword.value;
 
     if (!email || !password) {
-      showAuthError('Please fill in all fields');
+      showLoginError('Please fill in all fields');
       return;
     }
 
@@ -211,7 +228,7 @@
       elements.loginBtn.textContent = 'Login';
 
       if (err) {
-        showAuthError(err.error || 'Login failed');
+        showLoginError(err.error || 'Login failed');
         return;
       }
 
@@ -233,7 +250,7 @@
     var channelName = elements.regChannel.value.trim();
 
     if (!username || !email || !password) {
-      showAuthError('Please fill in all required fields');
+      showRegisterError('Please fill in all required fields');
       return;
     }
 
@@ -250,7 +267,7 @@
       elements.registerBtn.textContent = 'Register';
 
       if (err) {
-        showAuthError(err.error || 'Registration failed');
+        showRegisterError(err.error || 'Registration failed');
         return;
       }
 
@@ -280,8 +297,7 @@
     state.user = null;
     state.activeVideo = null;
 
-    showAuthScreen();
-    showLoginForm();
+    showAuthLanding();
   }
 
   // Tab Switching
