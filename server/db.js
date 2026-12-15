@@ -1,18 +1,35 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
+if (!process.env.DATABASE_URL) {
+  console.error('ERROR: DATABASE_URL environment variable is not set!');
+  console.error('Please set DATABASE_URL in your .env file or environment variables');
+  process.exit(1);
+}
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+  ssl: { rejectUnauthorized: false }
 });
 
-pool.on('connect', () => {
+pool.on('connect', function() {
   console.log('Connected to Neon PostgreSQL database');
 });
 
-pool.on('error', (err) => {
+pool.on('error', function(err) {
   console.error('Unexpected error on idle client', err);
   process.exit(-1);
+});
+
+// Test connection on startup
+pool.query('SELECT NOW()', function(err, res) {
+  if (err) {
+    console.error('Database connection failed:', err.message);
+    console.error('Please check your DATABASE_URL and ensure the database is accessible');
+    process.exit(1);
+  } else {
+    console.log('Database connection verified at:', res.rows[0].now);
+  }
 });
 
 module.exports = pool;
