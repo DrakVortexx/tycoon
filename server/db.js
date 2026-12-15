@@ -7,8 +7,14 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
+// Replace sslmode=require with sslmode=no-verify to suppress warning
+let dbUrl = process.env.DATABASE_URL;
+if (dbUrl.includes('sslmode=require')) {
+  dbUrl = dbUrl.replace('sslmode=require', 'sslmode=no-verify');
+}
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: dbUrl,
   ssl: { rejectUnauthorized: false }
 });
 
